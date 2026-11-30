@@ -15,7 +15,7 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    import React, { useState, useEffect, useMemo } from 'react';
+    
 
 // ============================================================================
 // 1. DATABASE KONSTANTA KURIKULUM NASIONAL 2026 & PEMBELAJARAN MENDALAM
@@ -574,7 +574,7 @@ function runCurriculumAudit(rppm) {
 // ============================================================================
 // 5. KOMPONEN UTAMA APLIKASI
 // ============================================================================
-export default function App() {
+function App() {
   // --- STATE IDENTITAS GURU & AUTENTIKASI ---
   const [adminMeta, setAdminMeta] = useState(() => {
     try {

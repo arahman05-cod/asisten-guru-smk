@@ -5,12 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asisten Guru — Kurikulum Nasional 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 </head>
 <body class="bg-slate-100">
-  <div id="root"></div>
+  <div id="root">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#334155;">
+      Memuat Ruang Kerja Asisten Guru 2026...
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      var root = document.getElementById('root');
+      if (root && root.innerHTML.indexOf('Memuat Ruang Kerja') !== -1) {
+        root.innerHTML =
+          '<div style="max-width:600px;margin:40px auto;padding:20px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;font-family:sans-serif;color:#991b1b;">' +
+          '<b>Terjadi Gangguan Pemuatan Aplikasi:</b><br/><pre style="white-space:pre-wrap;font-size:12px;margin-top:8px;">' +
+          (e.message || 'Unknown Error') +
+          '</pre></div>';
+      }
+    });
+  </script>
 
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
@@ -19,20 +36,20 @@
     // 1. DATABASE KONSTANTA KURIKULUM NASIONAL 2026 & PEMBELAJARAN MENDALAM
     // =========================================================================
     const GRADUATE_DIMENSIONS = [
-      { id: 'keimanan', label: 'Keimanan', desc: 'Beriman, bertakwa kepada Tuhan YME, dan berakhlak mulia' },
-      { id: 'kewargaan', label: 'Kewargaan', desc: 'Berkebinekaan global dan peduli lingkungan sosial' },
-      { id: 'penalaran_kritis', label: 'Penalaran Kritis', desc: 'Mampu menganalisis masalah berbasis data dan bukti objektif' },
-      { id: 'kreativitas', label: 'Kreativitas', desc: 'Menghasilkan gagasan dan karya inovatif yang solutif' },
-      { id: 'kolaborasi', label: 'Kolaborasi', desc: 'Bergotong royong secara efektif dan empatik dalam tim' },
-      { id: 'kemandirian', label: 'Kemandirian', desc: 'Bertanggung jawab atas proses dan hasil belajarnya sendiri' },
-      { id: 'kesehatan', label: 'Kesehatan', desc: 'Menjaga kesehatan fisik, mental, dan keselamatan kerja (K3)' },
-      { id: 'komunikasi', label: 'Komunikasi', desc: 'Menyampaikan ide dan argumen secara runtut serta persuasif' },
+      { id: 'keimanan', label: 'Keimanan', desc: 'Beriman, bertakwa kepada Tuhan YME, dan berakhlak mulia dalam sikap dan perilaku.' },
+      { id: 'kewargaan', label: 'Kewargaan', desc: 'Berkebinekaan global, cinta tanah air, dan peduli lingkungan sosial.' },
+      { id: 'penalaran_kritis', label: 'Penalaran Kritis', desc: 'Mampu menganalisis masalah berbasis data, logika, dan bukti objektif.' },
+      { id: 'kreativitas', label: 'Kreativitas', desc: 'Menghasilkan gagasan dan karya inovatif yang solutif dan adaptif.' },
+      { id: 'kolaborasi', label: 'Kolaborasi', desc: 'Bergotong royong secara efektif, empatik, dan bertanggung jawab dalam tim.' },
+      { id: 'kemandirian', label: 'Kemandirian', desc: 'Bertanggung jawab atas proses, regulasi diri, dan hasil belajarnya.' },
+      { id: 'kesehatan', label: 'Kesehatan', desc: 'Menjaga kesehatan fisik, mental, serta keselamatan dan kesehatan kerja (K3).' },
+      { id: 'komunikasi', label: 'Komunikasi', desc: 'Menyampaikan ide, data, dan argumen secara runtut serta persuasif.' },
     ];
 
     const DEEP_PRINCIPLES = [
-      { id: 'berkesadaran', label: 'Berkesadaran (Mindful)' },
-      { id: 'bermakna', label: 'Bermakna (Meaningful)' },
-      { id: 'menggembirakan', label: 'Menggembirakan (Joyful)' },
+      { id: 'berkesadaran', label: 'Berkesadaran (Mindful)', desc: 'Peserta didik hadir utuh secara mental, memahami tujuan belajar, dan meregulasi diri.' },
+      { id: 'bermakna', label: 'Bermakna (Meaningful)', desc: 'Materi terhubung dengan konteks kehidupan nyata, pengalaman awal, dan dunia kerja.' },
+      { id: 'menggembirakan', label: 'Menggembirakan (Joyful)', desc: 'Suasana belajar interaktif, menantang secara positif, dan menumbuhkan rasa ingin tahu.' },
     ];
 
     const PEDAGOGICAL_MODELS = [
@@ -41,6 +58,15 @@
       'Discovery / Inquiry Learning',
       'Teaching Factory (TEFA) SMK',
       'Contextual Teaching and Learning (CTL)',
+    ];
+
+    const DEFAULT_GLOSARIUM = [
+      { istilah: 'Pembelajaran Mendalam (Deep Learning)', arti: 'Pendekatan pembelajaran berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful) melalui siklus pengalaman memahami, mengaplikasi, dan merefleksi.' },
+      { istilah: '8 Dimensi Profil Lulusan (DPL)', arti: 'Standar kompetensi lulusan Kurikulum Nasional 2026 meliputi Keimanan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, dan Komunikasi.' },
+      { istilah: 'KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)', arti: 'Indikator atau interval deskriptif yang menunjukkan sejauh mana peserta didik telah mencapai kompetensi pada tujuan pembelajaran.' },
+      { istilah: 'Diferensiasi Pembelajaran', arti: 'Penyesuaian strategi konten, proses, produk, dan lingkungan belajar untuk memenuhi keragaman kesiapan, minat, dan profil belajar peserta didik.' },
+      { istilah: 'Asesmen Formatif & Sumatif', arti: 'Penilaian selama proses belajar untuk perbaikan (assessment for/as learning) dan penilaian akhir lingkup materi (assessment of learning).' },
+      { istilah: 'Memahami – Mengaplikasi – Merefleksi', arti: 'Tiga pengalaman belajar utama dalam siklus Pembelajaran Mendalam untuk membangun pemahaman konseptual, keterampilan prosedural, dan kesadaran metakognitif.' },
     ];
 
     const DEFAULT_MASTER = {
@@ -53,7 +79,6 @@
       tahunAjaran: '2026/2027',
     };
 
-    // Helper: Hitung otomatis alokasi menit per pertemuan dari string alokasiWaktu (misal "4 x 45 Menit")
     function computeTimeBreakdown(alokasiWaktu, totalPertemuan) {
       const match = String(alokasiWaktu).match(/(\d+)\s*[x×*]\s*(\d+)/i);
       let totalMenitKeseluruhan = 180;
@@ -73,7 +98,6 @@
       return { perPertemuan, awal, inti, penutup, memahami, mengaplikasi, merefleksi };
     }
 
-    // Helper: Bangun LKPD, Soal PG, Kisi-Kisi & Kunci Jawaban Dinamis sesuai Mapel & Topik Guru
     function buildDynamicLKPDAndBankSoal(mapel, topik, konteksLokal, kompetensiAwal) {
       const mLower = `${mapel} ${topik}`.toLowerCase();
       const isKKA =
@@ -101,7 +125,7 @@
             { no: 1, soal: `Identifikasi posisi koordinat alamat cell yang menyimpan nilai data '15000' pada tabel referensi di atas!`, kunci: 'C4 (Perpotongan Kolom C dan Baris 4)', skor: 4 },
             { no: 2, soal: `Tuliskan sintaksis rumus manual dinamis pada cell F3 untuk menghitung Total = (Harga × Qty) - Potongan!`, kunci: '=C3*D3-E3', skor: 4 },
             { no: 3, soal: `Tuliskan rumus fungsi agregat pada cell F6 untuk menjumlahkan seluruh total transaksi dari F3 sampai F5!`, kunci: '=SUM(F3:F5)', skor: 4 },
-            { no: 4, soal: `Jelaskan mengapa penggunaan referensi sel (=C3*D3-E3) lebih unggul dibanding menulis angka konstan (=10000*3-2000)!`, kunci: 'Karena hasil otomatis terhitung ulang saat nilai input berubah tanpa mengedit rumus.', skor: 4 },
+            { no: 4, soal: `Jelaskan mengapa penggunaan referensi sel (=C3*D3-E3) lebih unggul dibanding menulis angka konstan (=10000*3-2000)!`, kunci: 'Hasil otomatis terhitung ulang saat nilai input berubah tanpa mengedit rumus.', skor: 4 },
             { no: 5, soal: `Apa fungsi simbol tanda dolar ($E$1) ketika rumus disalin ke baris di bawahnya?`, kunci: 'Mengunci alamat sel (referensi absolut) agar tidak bergeser saat disalin.', skor: 4 },
           ],
           aktivitas2PG: [
@@ -150,7 +174,6 @@
         };
       }
 
-      // Template Dinamis Adaptif untuk Semua Mata Pelajaran Umum & Vokasi/Kejuruan
       return {
         judulLKPD: `Eksplorasi Studi Kasus & Penerapan Prosedural: ${topik}`,
         ringkasanMateri: `1. Konsep Inti ${topik}: Pemahaman prinsip dasar, standar operasional, dan landasan prosedural pada mata pelajaran ${mapel}.\n2. Kontekstualisasi Lapangan: Penerapan ${topik} pada situasi nyata di ${konteksLokal}.\n3. Pengendalian Mutu & Keselamatan: Identifikasi potensi kendala teknis serta langkah mitigasi/solusi terukur sesuai standar profesi.`,
@@ -164,36 +187,11 @@
           ],
         },
         aktivitas1: [
-          {
-            no: 1,
-            soal: `Jelaskan konsep utama serta tujuan penerapan ${topik} dalam ruang lingkup mata pelajaran ${mapel}!`,
-            kunci: `Memahami prinsip kerja, standar kualitas, dan prosedur baku ${topik} secara sistematis.`,
-            skor: 4,
-          },
-          {
-            no: 2,
-            soal: `Identifikasi 3 komponen atau prasyarat penting (${kompetensiAwal}) yang wajib disiapkan sebelum melaksanakan ${topik}!`,
-            kunci: 'Kesiapan perangkat/instrumen kerja, pemahaman instruksi/SOP, dan penerapan prinsip keselamatan kerja.',
-            skor: 4,
-          },
-          {
-            no: 3,
-            soal: `Berdasarkan tabel studi kasus di ${konteksLokal}, analisislah dampak yang terjadi apabila tahapan pelaksanaan ${topik} dilakukan tidak sesuai urutan prosedur!`,
-            kunci: 'Menimbulkan penurunan kualitas hasil kerja, risiko kesalahan teknis, dan ketidakefisienan waktu/sumber daya.',
-            skor: 4,
-          },
-          {
-            no: 4,
-            soal: `Rancanglah langkah solusi perbaikan yang konkret untuk mengatasi hambatan pada tahap pelaksanaan ${topik}!`,
-            kunci: 'Melakukan verifikasi ulang parameter kerja, berkolaborasi dengan tim, dan mendokumentasikan setiap perubahan.',
-            skor: 4,
-          },
-          {
-            no: 5,
-            soal: `Tuliskan kesimpulan reflektif mengenai keterkaitan penguasaan ${topik} dengan kesiapan menghadapi dunia kerja profesional!`,
-            kunci: 'Ketelitian prosedural dan tanggung jawab dalam ${topik} menjadi fondasi kompetensi kerja profesional.',
-            skor: 4,
-          },
+          { no: 1, soal: `Jelaskan konsep utama serta tujuan penerapan ${topik} dalam ruang lingkup mata pelajaran ${mapel}!`, kunci: `Memahami prinsip kerja, standar kualitas, dan prosedur baku ${topik} secara sistematis.`, skor: 4 },
+          { no: 2, soal: `Identifikasi 3 komponen atau prasyarat penting (${kompetensiAwal}) yang wajib disiapkan sebelum melaksanakan ${topik}!`, kunci: 'Kesiapan perangkat/instrumen kerja, pemahaman instruksi/SOP, dan penerapan prinsip keselamatan kerja.', skor: 4 },
+          { no: 3, soal: `Berdasarkan tabel studi kasus di ${konteksLokal}, analisislah dampak yang terjadi apabila tahapan pelaksanaan ${topik} dilakukan tidak sesuai urutan prosedur!`, kunci: 'Menimbulkan penurunan kualitas hasil kerja, risiko kesalahan teknis, dan ketidakefisienan waktu/sumber daya.', skor: 4 },
+          { no: 4, soal: `Rancanglah langkah solusi perbaikan yang konkret untuk mengatasi hambatan pada tahap pelaksanaan ${topik}!`, kunci: 'Melakukan verifikasi ulang parameter kerja, berkolaborasi dengan tim, dan mendokumentasikan setiap perubahan.', skor: 4 },
+          { no: 5, soal: `Tuliskan kesimpulan reflektif mengenai keterkaitan penguasaan ${topik} dengan kesiapan menghadapi dunia kerja profesional!`, kunci: `Ketelitian prosedural dan tanggung jawab dalam ${topik} menjadi fondasi kompetensi kerja profesional.`, skor: 4 },
         ],
         aktivitas2PG: [
           {
@@ -212,13 +210,7 @@
           {
             no: 2,
             tanya: `Dalam pendekatan Pembelajaran Mendalam (Deep Learning), tahapan ketika peserta didik mempraktikkan langsung konsep ${topik} pada studi kasus nyata disebut tahap ....`,
-            opsi: [
-              'A. Memahami (Understanding)',
-              'B. Mengaplikasi (Applying)',
-              'C. Mengingat Pasif',
-              'D. Menyalin Catatan',
-              'E. Evaluasi Administratif',
-            ],
+            opsi: ['A. Memahami (Understanding)', 'B. Mengaplikasi (Applying)', 'C. Mengingat Pasif', 'D. Menyalin Catatan', 'E. Evaluasi Administratif'],
             kunci: 'B',
             bahas: 'Tahap Mengaplikasi berfokus pada penerapan kontekstual konsep ke dalam praktik nyata.',
           },
@@ -283,7 +275,7 @@
         topik = 'Prosedur Keselamatan dan Kesehatan Kerja (K3) serta Pelayanan Prima',
         cp = 'Pada akhir fase ini, peserta didik mampu menerapkan prosedur kerja standar, komunikasi terapeutik, dan keselamatan kerja sesuai regulasi bidang keahlian.',
         kompetensiAwal = 'Peserta didik telah memahami konsep dasar etika profesi dan pengenalan lingkungan kerja di bidang keahlian terkait.',
-        saranaPrasarana = 'LCD Proyektor, Laptop/Gawai, LKPD Terstruktur, Peralatan Praktik/Simulasi Laboratorium, Modul Ajar Digital, dan Standar Operasional Prosedur (SOP) Industri/Fasilitas Kesehatan.',
+        saranaPrasarana = 'LCD Proyektor, Laptop/Gawai, LKPD Terstruktur, Peralatan Praktik/Simulasi Laboratorium, Modul Ajar Digital, dan Standar Operasional Prosedur (SOP).',
         jumlahPertemuan = 2,
         alokasiWaktu = '4 x 45 Menit (2 Pertemuan)',
         modelPedagogis = 'Problem-Based Learning (PBL)',
@@ -300,7 +292,6 @@
       const prinsipObj = DEEP_PRINCIPLES.filter((p) => prinsipDipilih.includes(p.id));
       const dynamicLKPD = buildDynamicLKPDAndBankSoal(mapel, topik, konteksLokal, kompetensiAwal);
 
-      // Pemetaan Tujuan Pembelajaran (TP) & Kriteria Ketercapaian (KKTP)
       const daftarTP = Array.from({ length: totalPertemuan }, (_, idx) => {
         const ke = idx + 1;
         if (ke === 1) {
@@ -324,7 +315,6 @@
         };
       });
 
-      // Rincian Pengalaman Belajar Mendalam per Pertemuan (Proporsi Waktu Otomatis)
       const rincianPertemuan = daftarTP.map((tp, idx) => {
         const ke = idx + 1;
         return {
@@ -354,13 +344,6 @@
         };
       });
 
-      const defaultGlosarium = [
-        { istilah: 'Pembelajaran Mendalam (Deep Learning)', arti: 'Pendekatan pembelajaran berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful) melalui siklus pengalaman memahami, mengaplikasi, dan merefleksi.' },
-        { istilah: 'KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)', arti: 'Serangkaian kriteria atau indikator deskriptif/interval yang menunjukkan sejauh mana peserta didik telah mencapai kompetensi pada tujuan pembelajaran.' },
-        { istilah: 'Diferensiasi Pembelajaran', arti: 'Penyesuaian strategi konten, proses, produk, dan lingkungan belajar untuk memenuhi keragaman kesiapan, minat, dan profil belajar peserta didik.' },
-        { istilah: 'Asesmen Formatif & Sumatif', arti: 'Penilaian selama proses belajar untuk perbaikan (assessment for/as learning) dan penilaian akhir lingkup materi untuk mengukur ketercapaian tujuan (assessment of learning).' },
-      ];
-
       const defaultPustaka = [
         'Undang-Undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional.',
         'Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas PP No. 57 Tahun 2021 tentang Standar Nasional Pendidikan.',
@@ -370,6 +353,8 @@
       ];
 
       return {
+        id: Date.now().toString(),
+        createdAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
         identitas: {
           satuanPendidikan: sekolah,
           tahunAjaran,
@@ -491,17 +476,16 @@
           kunciPG: dynamicLKPD.aktivitas2PG,
         },
         lampiran3GlosariumPustaka: {
-          glosarium: [...defaultGlosarium, ...customGlosarium],
+          glosarium: [...DEFAULT_GLOSARIUM, ...customGlosarium],
           daftarPustaka: [...defaultPustaka, ...customDaftarPustaka],
         },
       };
     }
 
     // =========================================================================
-    // 3. APLIKASI UTAMA ASISTEN GURU 2026
+    // 3. APLIKASI UTAMA ASISTEN GURU 2026 (7 MENU UTAMA + PORTAL MASTER)
     // =========================================================================
     function App() {
-      // State Autentikasi & Akun
       const [currentUser, setCurrentUser] = useState(null);
       const [authMode, setAuthMode] = useState('login');
       const [loginUsername, setLoginUsername] = useState('');
@@ -520,15 +504,10 @@
       });
       const [regMessage, setRegMessage] = useState('');
 
-      // State Global & Database Sync
       const [gasUrl, setGasUrl] = useState(() => localStorage.getItem('ag_gas_url') || '');
       const [syncStatus, setSyncStatus] = useState('idle');
       const [teachers, setTeachers] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_teachers') || '[]');
-        } catch {
-          return [];
-        }
+        try { return JSON.parse(localStorage.getItem('ag_teachers') || '[]'); } catch { return []; }
       });
       const [schoolSettings, setSchoolSettings] = useState(() => {
         try {
@@ -548,13 +527,11 @@
         }
       });
 
-      // State Navigasi Guru & Master
       const [activeNav, setActiveNav] = useState('beranda');
       const [masterTab, setMasterTab] = useState('approval');
       const [editingTeacherId, setEditingTeacherId] = useState(null);
       const [editTeacherDraft, setEditTeacherDraft] = useState({});
 
-      // State Input Generator RPPM (Dapat Diedit Langsung)
       const [rppmInput, setRppmInput] = useState({
         mapel: 'Koding dan Kecerdasan Artifisial (KKA)',
         konsentrasiKeahlian: 'Semua Konsentrasi Keahlian / Umum',
@@ -576,99 +553,59 @@
       });
       const [generatedRPPM, setGeneratedRPPM] = useState(null);
       const [rppmUpdatedBanner, setRppmUpdatedBanner] = useState('');
+      const [savedRPPMList, setSavedRPPMList] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('ag_saved_rppm') || '[]'); } catch { return []; }
+      });
 
-      // State Agenda Guru (4 Format Resmi + Kelas + Data Siswa)
+      const [glossarySearch, setGlossarySearch] = useState('');
+      const [newGlossaryTerm, setNewGlossaryTerm] = useState({ istilah: '', arti: '' });
+      const [newCitationText, setNewCitationText] = useState('');
+
       const [agendaSubTab, setAgendaSubTab] = useState('buku_agenda');
       const [classList, setClassList] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_classes') || '["X Lay. Kes C", "X Teknologi Laboratorium Medik"]');
-        } catch {
-          return ['X Lay. Kes C', 'X Teknologi Laboratorium Medik'];
-        }
+        try { return JSON.parse(localStorage.getItem('ag_classes') || '["X Lay. Kes C", "X Teknologi Laboratorium Medik"]'); } catch { return ['X Lay. Kes C', 'X Teknologi Laboratorium Medik']; }
       });
       const [selectedAgendaClass, setSelectedAgendaClass] = useState('X Lay. Kes C');
       const [newClassName, setNewClassName] = useState('');
 
       const [students, setStudents] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_students') || '[]');
-        } catch {
-          return [];
-        }
+        try { return JSON.parse(localStorage.getItem('ag_students') || '[]'); } catch { return []; }
       });
       const [studentForm, setStudentForm] = useState({ id: null, nis: '', nama: '', kelas: 'X Lay. Kes C' });
 
       const [bukuAgendaRows, setBukuAgendaRows] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_buku_agenda') || '[]');
-        } catch {
-          return [];
-        }
+        try { return JSON.parse(localStorage.getItem('ag_buku_agenda') || '[]'); } catch { return []; }
       });
       const [bukuAgendaForm, setBukuAgendaForm] = useState({
-        id: null,
-        hariTgl: '',
-        kelas: 'X Lay. Kes C',
-        jamKe: '1 - 2',
-        materi: '',
-        prAda: true,
-        prKet: '',
+        id: null, hariTgl: '', kelas: 'X Lay. Kes C', jamKe: '1 - 2', materi: '', prAda: true, prKet: '',
       });
 
       const [catatanRows, setCatatanRows] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_catatan_harian') || '[]');
-        } catch {
-          return [];
-        }
+        try { return JSON.parse(localStorage.getItem('ag_catatan_harian') || '[]'); } catch { return []; }
       });
       const [catatanForm, setCatatanForm] = useState({
-        id: null,
-        hariTgl: '',
-        jam: '1 - 2',
-        kelas: 'X Lay. Kes C',
-        materi: '',
-        permasalahan: '',
-        solusi: '',
-        masuk: '30',
-        tidakMasuk: '0',
+        id: null, hariTgl: '', jam: '1 - 2', kelas: 'X Lay. Kes C', materi: '', permasalahan: '', solusi: '', masuk: '30', tidakMasuk: '0',
       });
 
       const [attendanceMap, setAttendanceMap] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_attendance_map') || '{}');
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem('ag_attendance_map') || '{}'); } catch { return {}; }
       });
       const [attendanceMetaMap, setAttendanceMetaMap] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_attendance_meta') || '{}');
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem('ag_attendance_meta') || '{}'); } catch { return {}; }
       });
       const [gradesMap, setGradesMap] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_grades_map') || '{}');
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem('ag_grades_map') || '{}'); } catch { return {}; }
       });
       const [extraGradeMetaMap, setExtraGradeMetaMap] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem('ag_extra_grade_meta') || '{}');
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem('ag_extra_grade_meta') || '{}'); } catch { return {}; }
       });
       const [waliKelasName, setWaliKelasName] = useState(() => localStorage.getItem('ag_wali_kelas') || 'Irma Wahyuni, S.Pd');
       const [wksKurikulumName, setWksKurikulumName] = useState(() => localStorage.getItem('ag_wks_name') || DEFAULT_MASTER.wksKurikulum);
 
-      // Simpan otomatis ke LocalStorage
       useEffect(() => {
         localStorage.setItem('ag_teachers', JSON.stringify(teachers));
         localStorage.setItem('ag_settings', JSON.stringify(schoolSettings));
+        localStorage.setItem('ag_saved_rppm', JSON.stringify(savedRPPMList));
         localStorage.setItem('ag_classes', JSON.stringify(classList));
         localStorage.setItem('ag_students', JSON.stringify(students));
         localStorage.setItem('ag_buku_agenda', JSON.stringify(bukuAgendaRows));
@@ -680,21 +617,11 @@
         localStorage.setItem('ag_wali_kelas', waliKelasName);
         localStorage.setItem('ag_wks_name', wksKurikulumName);
       }, [
-        teachers,
-        schoolSettings,
-        classList,
-        students,
-        bukuAgendaRows,
-        catatanRows,
-        attendanceMap,
-        attendanceMetaMap,
-        gradesMap,
-        extraGradeMetaMap,
-        waliKelasName,
-        wksKurikulumName,
+        teachers, schoolSettings, savedRPPMList, classList, students,
+        bukuAgendaRows, catatanRows, attendanceMap, attendanceMetaMap,
+        gradesMap, extraGradeMetaMap, waliKelasName, wksKurikulumName,
       ]);
 
-      // Inisialisasi RPPM awal saat guru masuk
       useEffect(() => {
         if (currentUser && currentUser.role === 'guru') {
           const initParams = {
@@ -714,26 +641,15 @@
         }
       }, [currentUser]);
 
-      // Sinkronisasi ke Google Apps Script Spreadsheet
       const syncToSpreadsheet = async (overridePayload = {}) => {
         if (!gasUrl || !gasUrl.startsWith('http')) return;
         setSyncStatus('syncing');
         try {
           const payload = {
             action: 'syncAll',
-            teachers,
-            schoolSettings,
-            classList,
-            selectedAgendaClass,
-            students,
-            bukuAgendaRows,
-            catatanRows,
-            attendanceMap,
-            attendanceMetaMap,
-            gradesMap,
-            extraGradeMetaMap,
-            waliKelasName,
-            wksKurikulumName,
+            teachers, schoolSettings, savedRPPMList, classList, selectedAgendaClass,
+            students, bukuAgendaRows, catatanRows, attendanceMap, attendanceMetaMap,
+            gradesMap, extraGradeMetaMap, waliKelasName, wksKurikulumName,
             ...overridePayload,
           };
           await fetch(gasUrl, {
@@ -743,7 +659,7 @@
             body: JSON.stringify(payload),
           });
           setSyncStatus('synced');
-        } catch (err) {
+        } catch {
           setSyncStatus('error');
         }
       };
@@ -757,6 +673,7 @@
           if (data && data.status === 'ok') {
             if (Array.isArray(data.teachers)) setTeachers(data.teachers);
             if (data.schoolSettings) setSchoolSettings((prev) => ({ ...prev, ...data.schoolSettings }));
+            if (Array.isArray(data.savedRPPMList)) setSavedRPPMList(data.savedRPPMList);
             if (Array.isArray(data.classList) && data.classList.length > 0) setClassList(data.classList);
             if (Array.isArray(data.students)) setStudents(data.students);
             if (Array.isArray(data.bukuAgendaRows)) setBukuAgendaRows(data.bukuAgendaRows);
@@ -774,23 +691,19 @@
         }
       };
 
-      // Handler Login & Registrasi
       const handleLogin = (e) => {
         e.preventDefault();
         setLoginError('');
         const u = loginUsername.trim();
         const p = loginPassword.trim();
-
         if (!u || !p) {
           setLoginError('Username dan kata sandi wajib diisi.');
           return;
         }
-
         if (u === DEFAULT_MASTER.username && p === DEFAULT_MASTER.password) {
           setCurrentUser({ role: 'master', nama: DEFAULT_MASTER.nama, username: u });
           return;
         }
-
         const found = teachers.find((t) => t.username === u);
         if (!found) {
           setLoginError('Username tidak ditemukan. Silakan periksa kembali atau daftar akun guru baru.');
@@ -804,7 +717,6 @@
           setLoginError('Akun Anda masih menunggu persetujuan (Approve) dari Guru Master / Administrator Kurikulum.');
           return;
         }
-
         setCurrentUser({ ...found, role: 'guru' });
       };
 
@@ -833,18 +745,12 @@
         syncToSpreadsheet({ teachers: updated });
         setRegMessage('Pendaftaran berhasil! Silakan hubungi Guru Master untuk persetujuan akun.');
         setRegForm({
-          nama: '',
-          nip: '',
-          username: '',
-          password: '',
-          mapel: 'Dasar-Dasar Keahlian',
-          konsentrasiKeahlian: 'Layanan Kesehatan / TLM',
-          fase: 'E',
-          kelasSemester: 'X / Ganjil',
+          nama: '', nip: '', username: '', password: '',
+          mapel: 'Dasar-Dasar Keahlian', konsentrasiKeahlian: 'Layanan Kesehatan / TLM',
+          fase: 'E', kelasSemester: 'X / Ganjil',
         });
       };
 
-      // Handler Susun Ulang Naskah RPPM Lengkap
       const handleGenerateRPPMClick = () => {
         const compiled = buildStandardRPPM({
           ...rppmInput,
@@ -857,12 +763,24 @@
         setGeneratedRPPM(compiled);
         setRppmUpdatedBanner('✅ Naskah lengkap RPPM & Modul Ajar (Bagian I–IV + Lampiran 1–3) berhasil disusun ulang!');
         setTimeout(() => setRppmUpdatedBanner(''), 4000);
-        syncToSpreadsheet({
-          lastGeneratedRPPM: compiled.identitas,
-        });
+        syncToSpreadsheet({ lastGeneratedRPPM: compiled.identitas });
       };
 
-      // Handler Kirim Pertemuan RPPM Langsung ke Buku Agenda Guru
+      const handleSaveRPPMToArchive = () => {
+        if (!generatedRPPM) return;
+        const entry = {
+          id: Date.now().toString(),
+          savedAt: new Date().toLocaleString('id-ID'),
+          inputSnapshot: { ...rppmInput },
+          document: generatedRPPM,
+        };
+        const updated = [entry, ...savedRPPMList];
+        setSavedRPPMList(updated);
+        syncToSpreadsheet({ savedRPPMList: updated });
+        setRppmUpdatedBanner('📚 RPPM berhasil disimpan ke Menu 3 (Pustaka & Arsip RPPM)!');
+        setTimeout(() => setRppmUpdatedBanner(''), 4000);
+      };
+
       const handleSendRPPMToAgenda = () => {
         if (!generatedRPPM) return;
         const newAgendaEntries = generatedRPPM.rincianPertemuan.map((p, idx) => ({
@@ -877,25 +795,17 @@
         const updatedAgenda = [...bukuAgendaRows, ...newAgendaEntries];
         setBukuAgendaRows(updatedAgenda);
         syncToSpreadsheet({ bukuAgendaRows: updatedAgenda });
-        setRppmUpdatedBanner(`📥 ${newAgendaEntries.length} jadwal pertemuan berhasil dikirim otomatis ke Buku Agenda kelas ${selectedAgendaClass}!`);
+        setRppmUpdatedBanner(`📥 ${newAgendaEntries.length} jadwal pertemuan berhasil dikirim ke Buku Agenda kelas ${selectedAgendaClass}!`);
         setTimeout(() => setRppmUpdatedBanner(''), 4500);
       };
 
-      // Handler Ekspor Word (.DOC) RPPM Lengkap (Identitas, Bagian I-IV, Refleksi Guru, Lampiran 1-3)
-      const handleExportRPPMWord = () => {
-        if (!generatedRPPM) return;
+      const handleExportRPPMWord = (docToExport = generatedRPPM) => {
+        if (!docToExport) return;
         const {
-          identitas,
-          landasanRegulasi,
-          kesiapanBelajar,
-          desainPembelajaran,
-          rincianPertemuan,
-          refleksiGuru,
-          asesmen,
-          lampiran1LKPD,
-          lampiran2KisiKunci,
-          lampiran3GlosariumPustaka,
-        } = generatedRPPM;
+          identitas, landasanRegulasi, kesiapanBelajar, desainPembelajaran,
+          rincianPertemuan, refleksiGuru, asesmen, lampiran1LKPD,
+          lampiran2KisiKunci, lampiran3GlosariumPustaka,
+        } = docToExport;
 
         const htmlContent = `
           <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -939,51 +849,35 @@
             <p><b>3. Dimensi Profil Lulusan (8 Dimensi Standar Kurikulum Nasional 2026)</b></p>
             <table>
               <tr><th width="30%">Dimensi Profil Lulusan Terpilih</th><th>Implementasi Konkret dalam Pembelajaran</th></tr>
-              ${desainPembelajaran.dimensiProfilLulusan
-                .map((d) => `<tr><td><b>☑ ${d.label}</b></td><td>${d.desc}</td></tr>`)
-                .join('')}
+              ${desainPembelajaran.dimensiProfilLulusan.map((d) => `<tr><td><b>☑ ${d.label}</b></td><td>${d.desc}</td></tr>`).join('')}
             </table>
 
             <h4>BAGIAN II. DESAIN PEMBELAJARAN MENDALAM</h4>
             <table>
               <tr><th width="28%">Capaian Pembelajaran (CP)</th><td>${desainPembelajaran.capaianPembelajaran}</td></tr>
-              <tr><th>Tujuan Pembelajaran (TP)</th><td><ol>${desainPembelajaran.daftarTP
-                .map((tp) => `<li><b>[${tp.kode}]</b> ${tp.rumusan}</li>`)
-                .join('')}</ol></td></tr>
+              <tr><th>Tujuan Pembelajaran (TP)</th><td><ol>${desainPembelajaran.daftarTP.map((tp) => `<li><b>[${tp.kode}]</b> ${tp.rumusan}</li>`).join('')}</ol></td></tr>
               <tr><th>Pemahaman Bermakna</th><td>${desainPembelajaran.pemahamanBermakna}</td></tr>
-              <tr><th>Pertanyaan Pemantik</th><td><ul>${desainPembelajaran.pertanyaanPemantik
-                .map((q) => `<li>${q}</li>`)
-                .join('')}</ul></td></tr>
+              <tr><th>Pertanyaan Pemantik</th><td><ul>${desainPembelajaran.pertanyaanPemantik.map((q) => `<li>${q}</li>`).join('')}</ul></td></tr>
               <tr><th>Lintas Disiplin Ilmu</th><td>${desainPembelajaran.lintasDisiplin.replace(/\n/g, '<br/>')}</td></tr>
-              <tr><th>Praktik Pedagogis</th><td><b>Model:</b> ${desainPembelajaran.modelPedagogis}<br/><b>Prinsip:</b> ${desainPembelajaran.prinsipPembelajaran
-                .map((p) => p.label)
-                .join(', ')}</td></tr>
+              <tr><th>Praktik Pedagogis</th><td><b>Model:</b> ${desainPembelajaran.modelPedagogis}<br/><b>Prinsip:</b> ${desainPembelajaran.prinsipPembelajaran.map((p) => p.label).join(', ')}</td></tr>
               <tr><th>Kemitraan Pembelajaran</th><td>${desainPembelajaran.kemitraanPembelajaran}</td></tr>
               <tr><th>Lingkungan Pembelajaran</th><td>${desainPembelajaran.lingkunganPembelajaran}</td></tr>
               <tr><th>Sarana & Prasarana</th><td>${desainPembelajaran.saranaPrasarana}</td></tr>
             </table>
 
             <h4>BAGIAN III. PENGALAMAN BELAJAR (LANGKAH-LANGKAH PEMBELAJARAN)</h4>
-            ${rincianPertemuan
-              .map(
-                (p) => `
+            ${rincianPertemuan.map((p) => `
               <table>
                 <tr><th colspan="2">Pertemuan Ke-${p.pertemuanKe} (${p.durasiTotal}) — Fokus ${p.tpKode}</th></tr>
-                <tr><th width="25%">Kegiatan Awal<br/>(${p.pendahuluanDurasi})</th><td><ol>${p.pendahuluan
-                  .map((x) => `<li>${x}</li>`)
-                  .join('')}</ol></td></tr>
+                <tr><th width="25%">Kegiatan Awal<br/>(${p.pendahuluanDurasi})</th><td><ol>${p.pendahuluan.map((x) => `<li>${x}</li>`).join('')}</ol></td></tr>
                 <tr><th>Kegiatan Inti<br/>(${p.intiDurasi})</th><td>
                   <p><b>1. ${p.inti.tahap1_memahami}</b></p>
                   <p><b>2. ${p.inti.tahap2_mengaplikasi}</b></p>
                   <p><b>3. ${p.inti.tahap3_merefleksi}</b></p>
                   <p><i>${p.inti.diferensiasi}</i></p>
                 </td></tr>
-                <tr><th>Kegiatan Penutup<br/>(${p.penutupDurasi})</th><td><ol>${p.penutup
-                  .map((x) => `<li>${x}</li>`)
-                  .join('')}</ol></td></tr>
-              </table>`
-              )
-              .join('')}
+                <tr><th>Kegiatan Penutup<br/>(${p.penutupDurasi})</th><td><ol>${p.penutup.map((x) => `<li>${x}</li>`).join('')}</ol></td></tr>
+              </table>`).join('')}
 
             <p><b>Tabel Refleksi Guru & Evaluasi Keterlaksanaan Pembelajaran (Standar Proses)</b></p>
             <table>
@@ -994,23 +888,13 @@
             <h4>BAGIAN IV. RANCANGAN ASESMEN & RUBRIK KETERCAPAIAN (KKTP)</h4>
             <table>
               <tr><th>Jenis Asesmen</th><th>Teknik & Bentuk Instrumen</th><th>Tujuan Penilaian</th><th>Perangkat Pendukung</th></tr>
-              ${asesmen.jenisAsesmen
-                .map(
-                  (a) =>
-                    `<tr><td><b>${a.jenis}</b></td><td>${a.teknik}</td><td>${a.tujuan}</td><td>${a.perangkat}</td></tr>`
-                )
-                .join('')}
+              ${asesmen.jenisAsesmen.map((a) => `<tr><td><b>${a.jenis}</b></td><td>${a.teknik}</td><td>${a.tujuan}</td><td>${a.perangkat}</td></tr>`).join('')}
             </table>
 
             <p><b>Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) & Tindak Lanjut</b></p>
             <table>
               <tr><th width="14%">Interval Nilai</th><th width="18%">Predikat</th><th width="34%">Deskripsi Capaian Kompetensi</th><th width="34%">Rencana Tindak Lanjut</th></tr>
-              ${asesmen.kktpInterval
-                .map(
-                  (k) =>
-                    `<tr><td align="center"><b>${k.interval}</b></td><td><b>${k.predikat}</b></td><td>${k.deskripsi}</td><td>${k.tindakLanjut}</td></tr>`
-                )
-                .join('')}
+              ${asesmen.kktpInterval.map((k) => `<tr><td align="center"><b>${k.interval}</b></td><td><b>${k.predikat}</b></td><td>${k.deskripsi}</td><td>${k.tindakLanjut}</td></tr>`).join('')}
             </table>
 
             <h4>LAMPIRAN 1. LEMBAR KERJA PESERTA DIDIK (LKPD)</h4>
@@ -1019,57 +903,31 @@
             <p><b>B. ${lampiran1LKPD.tabelStudiKasus.caption}</b></p>
             <table>
               <tr>${lampiran1LKPD.tabelStudiKasus.headers.map((h) => `<th>${h}</th>`).join('')}</tr>
-              ${lampiran1LKPD.tabelStudiKasus.rows
-                .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`)
-                .join('')}
+              ${lampiran1LKPD.tabelStudiKasus.rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}
             </table>
             <p><b>C. Aktivitas 1: Eksplorasi & Analisis Terstruktur (Skor Maksimal: 20)</b></p>
             <table>
               <tr><th width="8%">No</th><th width="57%">Pertanyaan Eksplorasi</th><th width="35%">Jawaban Siswa</th></tr>
-              ${lampiran1LKPD.aktivitas1
-                .map((item) => `<tr><td align="center">${item.no}.</td><td>${item.soal}</td><td>........................................</td></tr>`)
-                .join('')}
+              ${lampiran1LKPD.aktivitas1.map((item) => `<tr><td align="center">${item.no}.</td><td>${item.soal}</td><td>........................................</td></tr>`).join('')}
             </table>
             <p><b>D. Aktivitas 2: Uji Pemahaman Pilihan Ganda A–E (Skor Maksimal: 80)</b></p>
-            ${lampiran1LKPD.aktivitas2PG
-              .map(
-                (pg) =>
-                  `<p><b>${pg.no}. ${pg.tanya}</b><br/>${pg.opsi.join(' &nbsp;&nbsp; ')}</p>`
-              )
-              .join('')}
+            ${lampiran1LKPD.aktivitas2PG.map((pg) => `<p><b>${pg.no}. ${pg.tanya}</b><br/>${pg.opsi.join(' &nbsp;&nbsp; ')}</p>`).join('')}
 
             <h4>LAMPIRAN 2. KISI-KISI INSTRUMEN & KUNCI JAWABAN PEGANGAN GURU</h4>
             <table>
               <tr><th>No</th><th>Tujuan Pembelajaran</th><th>Lingkup Materi</th><th>Indikator Soal</th><th>Level</th><th>Sebaran Soal</th></tr>
-              ${lampiran2KisiKunci.kisiKisi
-                .map(
-                  (k) =>
-                    `<tr><td align="center">${k.no}</td><td>${k.tp}</td><td>${k.materi}</td><td>${k.indikator}</td><td align="center">${k.level}</td><td>${k.sebaran}</td></tr>`
-                )
-                .join('')}
+              ${lampiran2KisiKunci.kisiKisi.map((k) => `<tr><td align="center">${k.no}</td><td>${k.tp}</td><td>${k.materi}</td><td>${k.indikator}</td><td align="center">${k.level}</td><td>${k.sebaran}</td></tr>`).join('')}
             </table>
             <table>
               <tr><th width="15%">Nomor Soal</th><th width="30%">Kunci Jawaban</th><th>Pembahasan & Pedoman Penskoran</th></tr>
-              ${lampiran2KisiKunci.kunciIsian
-                .map(
-                  (ki) =>
-                    `<tr><td>Isian ${ki.no}</td><td><b>${ki.kunci}</b></td><td>Skor maksimal: ${ki.skor} poin.</td></tr>`
-                )
-                .join('')}
-              ${lampiran2KisiKunci.kunciPG
-                .map(
-                  (kp) =>
-                    `<tr><td>PG No. ${kp.no}</td><td><b>${kp.kunci}</b></td><td>${kp.bahas} (Skor: 16 poin).</td></tr>`
-                )
-                .join('')}
+              ${lampiran2KisiKunci.kunciIsian.map((ki) => `<tr><td>Isian ${ki.no}</td><td><b>${ki.kunci}</b></td><td>Skor maksimal: ${ki.skor} poin.</td></tr>`).join('')}
+              ${lampiran2KisiKunci.kunciPG.map((kp) => `<tr><td>PG No. ${kp.no}</td><td><b>${kp.kunci}</b></td><td>${kp.bahas} (Skor: 16 poin).</td></tr>`).join('')}
             </table>
 
             <h4>LAMPIRAN 3. GLOSARIUM & DAFTAR PUSTAKA</h4>
             <table>
               <tr><th width="32%">Istilah Kurikulum & Materi</th><th>Definisi Operasional</th></tr>
-              ${lampiran3GlosariumPustaka.glosarium
-                .map((g) => `<tr><td><b>${g.istilah}</b></td><td>${g.arti}</td></tr>`)
-                .join('')}
+              ${lampiran3GlosariumPustaka.glosarium.map((g) => `<tr><td><b>${g.istilah}</b></td><td>${g.arti}</td></tr>`).join('')}
             </table>
             <p><b>Daftar Pustaka:</b></p>
             <ol>${lampiran3GlosariumPustaka.daftarPustaka.map((dp) => `<li>${dp}</li>`).join('')}</ol>
@@ -1101,13 +959,11 @@
         link.click();
       };
 
-      // Filter siswa berdasarkan kelas aktif pada Agenda Guru
       const classStudents = useMemo(
         () => students.filter((s) => s.kelas === selectedAgendaClass),
         [students, selectedAgendaClass]
       );
 
-      // Download Template Excel Siswa
       const handleDownloadStudentTemplate = () => {
         const csvContent =
           'NO,NIPD_NIS,NAMA_SISWA,KELAS\n' +
@@ -1121,7 +977,6 @@
         link.click();
       };
 
-      // Upload CSV/Excel Siswa
       const handleUploadStudentFile = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1167,7 +1022,6 @@
         e.target.value = '';
       };
 
-      // Ekspor Word (.DOC) Agenda Guru 4 Format Resmi
       const handleExportAdminWord = () => {
         let bodyHtml = '';
         if (agendaSubTab === 'buku_agenda') {
@@ -1175,22 +1029,11 @@
             <h3 style="text-align:center;">BUKU AGENDA</h3>
             <table border="1" cellspacing="0" cellpadding="5" width="100%">
               <tr>
-                <th rowspan="2">No.</th>
-                <th rowspan="2">Hari / Tgl</th>
-                <th rowspan="2">Kelas</th>
-                <th rowspan="2">Jam Ke</th>
-                <th rowspan="2">Materi</th>
-                <th colspan="3">PR / Tugas Siswa</th>
+                <th rowspan="2">No.</th><th rowspan="2">Hari / Tgl</th><th rowspan="2">Kelas</th>
+                <th rowspan="2">Jam Ke</th><th rowspan="2">Materi</th><th colspan="3">PR / Tugas Siswa</th>
               </tr>
               <tr><th>Ada</th><th>Tidak</th><th>Ket</th></tr>
-              ${bukuAgendaRows
-                .map(
-                  (r, i) => `<tr>
-                  <td>${i + 1}</td><td>${r.hariTgl}</td><td>${r.kelas}</td><td>${r.jamKe}</td><td>${r.materi}</td>
-                  <td align="center">${r.prAda ? '✓' : ''}</td><td align="center">${!r.prAda ? '✓' : ''}</td><td>${r.prKet || ''}</td>
-                </tr>`
-                )
-                .join('')}
+              ${bukuAgendaRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.hariTgl}</td><td>${r.kelas}</td><td>${r.jamKe}</td><td>${r.materi}</td><td align="center">${r.prAda ? '✓' : ''}</td><td align="center">${!r.prAda ? '✓' : ''}</td><td>${r.prKet || ''}</td></tr>`).join('')}
             </table>
             <br/>
             <table width="100%" border="0">
@@ -1205,24 +1048,12 @@
             <p>NAMA GURU: ${currentUser?.nama || ''} | BIDANG STUDI: ${rppmInput.mapel} | SEMESTER: ${rppmInput.kelasSemester}</p>
             <table border="1" cellspacing="0" cellpadding="5" width="100%">
               <tr>
-                <th rowspan="2">NO.</th>
-                <th rowspan="2">HARI / TANGGAL</th>
-                <th rowspan="2">JAM</th>
-                <th rowspan="2">KELAS</th>
-                <th rowspan="2">MATERI</th>
-                <th rowspan="2">PERMASALAHAN YANG DIHADAPI SISWA SAAT PROSES BELAJAR</th>
-                <th rowspan="2">SOLUSI</th>
-                <th colspan="2">JUMLAH SISWA</th>
+                <th rowspan="2">NO.</th><th rowspan="2">HARI / TANGGAL</th><th rowspan="2">JAM</th><th rowspan="2">KELAS</th>
+                <th rowspan="2">MATERI</th><th rowspan="2">PERMASALAHAN YANG DIHADAPI SISWA SAAT PROSES BELAJAR</th>
+                <th rowspan="2">SOLUSI</th><th colspan="2">JUMLAH SISWA</th>
               </tr>
               <tr><th>MASUK</th><th>TIDAK MASUK</th></tr>
-              ${catatanRows
-                .map(
-                  (r, i) => `<tr>
-                  <td>${i + 1}</td><td>${r.hariTgl}</td><td>${r.jam}</td><td>${r.kelas}</td><td>${r.materi}</td>
-                  <td>${r.permasalahan}</td><td>${r.solusi}</td><td align="center">${r.masuk}</td><td align="center">${r.tidakMasuk}</td>
-                </tr>`
-                )
-                .join('')}
+              ${catatanRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.hariTgl}</td><td>${r.jam}</td><td>${r.kelas}</td><td>${r.materi}</td><td>${r.permasalahan}</td><td>${r.solusi}</td><td align="center">${r.masuk}</td><td align="center">${r.tidakMasuk}</td></tr>`).join('')}
             </table>
             <br/>
             <table width="100%" border="0">
@@ -1241,14 +1072,12 @@
                 <th colspan="3">ABSENSI</th><th rowspan="2">JMLH</th><th rowspan="2">%</th><th rowspan="2">KET</th>
               </tr>
               <tr><th>S</th><th>I</th><th>A</th></tr>
-              ${classStudents
-                .map((s, i) => {
-                  const att = attendanceMap[s.id] || { S: 0, I: 0, A: 0 };
-                  const jml = Number(att.S || 0) + Number(att.I || 0) + Number(att.A || 0);
-                  const pct = Math.max(0, 100 - jml * 5);
-                  return `<tr><td>${i + 1}</td><td>${s.nis}</td><td>${s.nama}</td><td align="center">${att.S || 0}</td><td align="center">${att.I || 0}</td><td align="center">${att.A || 0}</td><td align="center">${jml}</td><td align="center">${pct}%</td><td>${attendanceMetaMap[s.id] || ''}</td></tr>`;
-                })
-                .join('')}
+              ${classStudents.map((s, i) => {
+                const att = attendanceMap[s.id] || { S: 0, I: 0, A: 0 };
+                const jml = Number(att.S || 0) + Number(att.I || 0) + Number(att.A || 0);
+                const pct = Math.max(0, 100 - jml * 5);
+                return `<tr><td>${i + 1}</td><td>${s.nis}</td><td>${s.nama}</td><td align="center">${att.S || 0}</td><td align="center">${att.I || 0}</td><td align="center">${att.A || 0}</td><td align="center">${jml}</td><td align="center">${pct}%</td><td>${attendanceMetaMap[s.id] || ''}</td></tr>`;
+              }).join('')}
             </table>`;
         } else {
           bodyHtml = `
@@ -1256,15 +1085,13 @@
             <p>MATA PELAJARAN: ${rppmInput.mapel} | KELAS / SEMESTER: ${selectedAgendaClass}</p>
             <table border="1" cellspacing="0" cellpadding="4" width="100%">
               <tr><th>No.</th><th>NAMA</th><th>Sumatif 1</th><th>Sumatif 2</th><th>Sumatif 3</th><th>RNS</th><th>ASTS</th><th>SAS</th><th>LHBS</th><th>Deskripsi LHBS</th></tr>
-              ${classStudents
-                .map((s, i) => {
-                  const g = gradesMap[s.id] || { s1: 80, s2: 82, s3: 85 };
-                  const rns = Math.round(((Number(g.s1) || 0) + (Number(g.s2) || 0) + (Number(g.s3) || 0)) / 3);
-                  const ex = extraGradeMetaMap[s.id] || { asts: 80, sas: 82, deskripsi: 'Tuntas mencapai kompetensi.' };
-                  const lhbs = Math.round((rns + Number(ex.asts || 0) + Number(ex.sas || 0)) / 3);
-                  return `<tr><td>${i + 1}</td><td>${s.nama}</td><td align="center">${g.s1}</td><td align="center">${g.s2}</td><td align="center">${g.s3}</td><td align="center">${rns}</td><td align="center">${ex.asts}</td><td align="center">${ex.sas}</td><td align="center"><b>${lhbs}</b></td><td>${ex.deskripsi}</td></tr>`;
-                })
-                .join('')}
+              ${classStudents.map((s, i) => {
+                const g = gradesMap[s.id] || { s1: 80, s2: 82, s3: 85 };
+                const rns = Math.round(((Number(g.s1) || 0) + (Number(g.s2) || 0) + (Number(g.s3) || 0)) / 3);
+                const ex = extraGradeMetaMap[s.id] || { asts: 80, sas: 82, deskripsi: 'Tuntas mencapai kompetensi.' };
+                const lhbs = Math.round((rns + Number(ex.asts || 0) + Number(ex.sas || 0)) / 3);
+                return `<tr><td>${i + 1}</td><td>${s.nama}</td><td align="center">${g.s1}</td><td align="center">${g.s2}</td><td align="center">${g.s3}</td><td align="center">${rns}</td><td align="center">${ex.asts}</td><td align="center">${ex.sas}</td><td align="center"><b>${lhbs}</b></td><td>${ex.deskripsi}</td></tr>`;
+              }).join('')}
             </table>`;
         }
 
@@ -1297,28 +1124,18 @@
               <div className="flex border-b border-slate-200 bg-slate-50">
                 <button
                   type="button"
-                  onClick={() => {
-                    setAuthMode('login');
-                    setLoginError('');
-                  }}
+                  onClick={() => { setAuthMode('login'); setLoginError(''); }}
                   className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider ${
-                    authMode === 'login'
-                      ? 'bg-white text-indigo-700 border-b-2 border-indigo-700'
-                      : 'text-slate-500 hover:text-slate-700'
+                    authMode === 'login' ? 'bg-white text-indigo-700 border-b-2 border-indigo-700' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   Masuk Akun
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setAuthMode('register');
-                    setRegMessage('');
-                  }}
+                  onClick={() => { setAuthMode('register'); setRegMessage(''); }}
                   className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider ${
-                    authMode === 'register'
-                      ? 'bg-white text-indigo-700 border-b-2 border-indigo-700'
-                      : 'text-slate-500 hover:text-slate-700'
+                    authMode === 'register' ? 'bg-white text-indigo-700 border-b-2 border-indigo-700' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   Daftar Guru Baru
@@ -1332,10 +1149,7 @@
                     <input
                       type="text"
                       value={loginUsername}
-                      onChange={(e) => {
-                        setLoginUsername(e.target.value);
-                        if (loginError) setLoginError('');
-                      }}
+                      onChange={(e) => { setLoginUsername(e.target.value); if (loginError) setLoginError(''); }}
                       placeholder="Masukkan username guru / master"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
                     />
@@ -1345,10 +1159,7 @@
                     <input
                       type="password"
                       value={loginPassword}
-                      onChange={(e) => {
-                        setLoginPassword(e.target.value);
-                        if (loginError) setLoginError('');
-                      }}
+                      onChange={(e) => { setLoginPassword(e.target.value); if (loginError) setLoginError(''); }}
                       placeholder="Masukkan kata sandi"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
                     />
@@ -1475,27 +1286,21 @@
                 <button
                   type="button"
                   onClick={() => setMasterTab('approval')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold ${
-                    masterTab === 'approval' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${masterTab === 'approval' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'}`}
                 >
                   1. Manajemen & Approval Akun Guru ({teachers.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setMasterTab('settings')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold ${
-                    masterTab === 'settings' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${masterTab === 'settings' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'}`}
                 >
                   2. Pengaturan Identitas Sekolah
                 </button>
                 <button
                   type="button"
                   onClick={() => setMasterTab('database')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold ${
-                    masterTab === 'database' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${masterTab === 'database' ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border'}`}
                 >
                   3. Monitoring RPPM, Agenda & Backup Database
                 </button>
@@ -1556,9 +1361,7 @@
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const updated = teachers.map((item) =>
-                                        item.id === t.id ? { ...item, approved: true } : item
-                                      );
+                                      const updated = teachers.map((item) => item.id === t.id ? { ...item, approved: true } : item);
                                       setTeachers(updated);
                                       syncToSpreadsheet({ teachers: updated });
                                     }}
@@ -1571,9 +1374,7 @@
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const updated = teachers.map((item) =>
-                                        item.id === t.id ? { ...item, ...editTeacherDraft } : item
-                                      );
+                                      const updated = teachers.map((item) => item.id === t.id ? { ...item, ...editTeacherDraft } : item);
                                       setTeachers(updated);
                                       setEditingTeacherId(null);
                                       syncToSpreadsheet({ teachers: updated });
@@ -1585,10 +1386,7 @@
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setEditingTeacherId(t.id);
-                                      setEditTeacherDraft(t);
-                                    }}
+                                    onClick={() => { setEditingTeacherId(t.id); setEditTeacherDraft(t); }}
                                     className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-[11px]"
                                   >
                                     Edit
@@ -1646,10 +1444,7 @@
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      syncToSpreadsheet({ schoolSettings });
-                      alert('Pengaturan sekolah disimpan & disinkronkan!');
-                    }}
+                    onClick={() => { syncToSpreadsheet({ schoolSettings }); alert('Pengaturan sekolah disimpan & disinkronkan!'); }}
                     className="px-5 py-2.5 rounded-xl bg-indigo-700 text-white text-xs font-bold"
                   >
                     Simpan Pengaturan Sekolah
@@ -1666,10 +1461,7 @@
                       type="url"
                       placeholder="https://script.google.com/macros/s/.../exec"
                       value={gasUrl}
-                      onChange={(e) => {
-                        setGasUrl(e.target.value);
-                        localStorage.setItem('ag_gas_url', e.target.value);
-                      }}
+                      onChange={(e) => { setGasUrl(e.target.value); localStorage.setItem('ag_gas_url', e.target.value); }}
                       className="w-full border rounded-xl px-3 py-2.5 text-xs"
                     />
                   </div>
@@ -1697,11 +1489,16 @@
       }
 
       // =====================================================================
-      // 6. RUANG KERJA GURU (BERANDA, GENERATOR RPPM, IDE MENGAJAR, GAME, AGENDA)
+      // 6. RUANG KERJA GURU (7 MENU LENGKAP + EKSPOR WORD + SYNC)
       // =====================================================================
+      const filteredGlossary = [...DEFAULT_GLOSARIUM, ...rppmInput.customGlosarium].filter(
+        (g) =>
+          g.istilah.toLowerCase().includes(glossarySearch.toLowerCase()) ||
+          g.arti.toLowerCase().includes(glossarySearch.toLowerCase())
+      );
+
       return (
         <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col">
-          {/* Header Utama */}
           <header className="bg-indigo-800 text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow">
             <div>
               <h1 className="text-base font-extrabold">Asisten Guru — Kurikulum Nasional 2026</h1>
@@ -1723,23 +1520,22 @@
             </div>
           </header>
 
-          {/* Navigasi 5 Menu Guru */}
           <nav className="bg-white border-b border-slate-200 px-6 py-2.5 flex flex-wrap gap-2 sticky top-0 z-20">
             {[
-              { id: 'beranda', label: '🏠 Beranda' },
-              { id: 'generator_rppm', label: '📝 Generator RPPM & Modul Ajar' },
-              { id: 'ide_mengajar', label: '💡 Ide Mengajar Mendalam' },
-              { id: 'game_pembelajaran', label: '🎮 Game Pembelajaran' },
-              { id: 'agenda_guru', label: '📒 Agenda Guru & Data Siswa' },
+              { id: 'beranda', label: '1. Beranda' },
+              { id: 'generator_rppm', label: '2. Generator RPPM AI' },
+              { id: 'pustaka_rppm', label: `3. Pustaka & Arsip RPPM (${savedRPPMList.length})` },
+              { id: 'agenda_guru', label: '4. Agenda Guru 4 Format' },
+              { id: 'panduan_kurikulum', label: '5. Panduan Kurikulum 2026' },
+              { id: 'glosarium', label: '6. Glosarium Pembelajaran' },
+              { id: 'pengaturan', label: '7. Identitas & Pengaturan' },
             ].map((nav) => (
               <button
                 key={nav.id}
                 type="button"
                 onClick={() => setActiveNav(nav.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                  activeNav === nav.id
-                    ? 'bg-indigo-700 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                  activeNav === nav.id ? 'bg-indigo-700 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {nav.label}
@@ -1747,15 +1543,13 @@
             ))}
           </nav>
 
-          {/* Konten Menu Aktif */}
           <main className="flex-1 max-w-7xl w-full mx-auto p-6">
-            {/* MENU 1: BERANDA */}
             {activeNav === 'beranda' && (
               <div className="space-y-6">
                 <div className="bg-gradient-to-r from-indigo-700 to-blue-700 text-white rounded-3xl p-6 shadow">
                   <h2 className="text-xl font-extrabold">Selamat Datang, {currentUser.nama}!</h2>
                   <p className="text-xs text-indigo-100 mt-1 max-w-2xl">
-                    Susun RPPM & Modul Ajar lengkap sesuai Permendikbudristek No. 16/2022, 21/2022, 12/2024 jo. KepKa BSKAP No. 046/H/KR/2025 serta kelola Agenda Guru terintegrasi Spreadsheet.
+                    Susun Modul Ajar / RPPM lengkap sesuai Permendikbudristek No. 16/2022, 21/2022, 12/2024 jo. KepKa BSKAP No. 046/H/KR/2025 serta kelola 4 Format Resmi Agenda Guru terintegrasi Spreadsheet.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
@@ -1763,30 +1557,30 @@
                       onClick={() => setActiveNav('generator_rppm')}
                       className="px-4 py-2 rounded-xl bg-white text-indigo-800 font-bold text-xs shadow"
                     >
-                      Mulai Susun RPPM Sekarang →
+                      Buka Generator RPPM Lengkap →
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveNav('agenda_guru')}
                       className="px-4 py-2 rounded-xl bg-indigo-900/60 text-white border border-indigo-400 font-bold text-xs"
                     >
-                      Buka Buku Agenda & Nilai →
+                      Kelola Agenda Guru 4 Format →
                     </button>
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-4 gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase">Mata Pelajaran</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase">Mata Pelajaran Aktif</p>
                     <p className="text-sm font-extrabold text-slate-800 mt-1">{rppmInput.mapel}</p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase">Jumlah Kelas Aktif</p>
-                    <p className="text-sm font-extrabold text-indigo-700 mt-1">{classList.length} Kelas</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase">RPPM Tersimpan di Arsip</p>
+                    <p className="text-sm font-extrabold text-indigo-700 mt-1">{savedRPPMList.length} Dokumen</p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase">Total Siswa Terdata</p>
-                    <p className="text-sm font-extrabold text-emerald-700 mt-1">{students.length} Peserta Didik</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase">Kelas & Siswa Terdata</p>
+                    <p className="text-sm font-extrabold text-emerald-700 mt-1">{classList.length} Kelas • {students.length} Siswa</p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                     <p className="text-[11px] font-bold text-slate-400 uppercase">Entri Buku Agenda</p>
@@ -1796,15 +1590,13 @@
               </div>
             )}
 
-            {/* MENU 2: GENERATOR RPPM & MODUL AJAR (STANDAR REGULASI LENGKAP & DINAMIS) */}
             {activeNav === 'generator_rppm' && (
               <div className="grid lg:grid-cols-12 gap-6 items-start">
-                {/* Panel Kiri: Parameter Penyusunan RPPM */}
                 <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                   <div className="border-b pb-3">
                     <h2 className="text-base font-extrabold text-slate-800">Parameter RPPM & Modul Ajar</h2>
                     <p className="text-[11px] text-slate-500">
-                      Otomatis menyusun Bagian I–IV, Refleksi Guru, serta Lampiran 1–3 (LKPD, Kisi-Kisi, Glosarium & Pustaka)
+                      Menyusun Bagian I–IV, Refleksi Guru, serta Lampiran 1–3 (LKPD, Kisi-Kisi, Glosarium & Pustaka)
                     </p>
                   </div>
 
@@ -1918,7 +1710,6 @@
                       <label className="block text-xs font-bold text-slate-700 mb-1">Alokasi Waktu Total</label>
                       <input
                         type="text"
-                        placeholder="Contoh: 4 x 45 Menit"
                         value={rppmInput.alokasiWaktu}
                         onChange={(e) => setRppmInput({ ...rppmInput, alokasiWaktu: e.target.value })}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
@@ -1934,9 +1725,7 @@
                       className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
                     >
                       {PEDAGOGICAL_MODELS.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
+                        <option key={m} value={m}>{m}</option>
                       ))}
                     </select>
                   </div>
@@ -1952,9 +1741,7 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      8 Dimensi Profil Lulusan (Pilih yang Relevan)
-                    </label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">8 Dimensi Profil Lulusan</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       {GRADUATE_DIMENSIONS.map((dim) => {
                         const checked = rppmInput.dimensiDipilih.includes(dim.id);
@@ -1983,9 +1770,7 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Prinsip Pembelajaran Mendalam (Deep Learning)
-                    </label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Prinsip Pembelajaran Mendalam</label>
                     <div className="flex flex-wrap gap-1.5">
                       {DEEP_PRINCIPLES.map((pr) => {
                         const checked = rppmInput.prinsipDipilih.includes(pr.id);
@@ -2022,31 +1807,33 @@
                   </button>
                 </div>
 
-                {/* Panel Kanan: Pratinjau Dokumen Resmi Siap Cetak / Unduh Word */}
                 <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
                     <div>
-                      <h3 className="text-base font-extrabold text-slate-800">
-                        Pratinjau Dokumen Resmi RPPM / Modul Ajar
-                      </h3>
-                      <p className="text-[11px] text-slate-500">
-                        Lengkap Bagian I–IV, Refleksi Guru, serta Lampiran 1–3 (LKPD, Kisi-Kisi, Glosarium & Daftar Pustaka)
-                      </p>
+                      <h3 className="text-base font-extrabold text-slate-800">Pratinjau Dokumen Resmi RPPM / Modul Ajar</h3>
+                      <p className="text-[11px] text-slate-500">Bagian I–IV, Refleksi Guru & Lampiran 1–3 Lengkap</p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleSaveRPPMToArchive}
+                        className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow"
+                      >
+                        💾 Simpan ke Arsip
+                      </button>
                       <button
                         type="button"
                         onClick={handleSendRPPMToAgenda}
-                        className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow"
+                        className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow"
                       >
                         📥 Kirim ke Buku Agenda
                       </button>
                       <button
                         type="button"
-                        onClick={handleExportRPPMWord}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
+                        onClick={() => handleExportRPPMWord(generatedRPPM)}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
                       >
-                        📄 Unduh Word (.DOC) Lengkap
+                        📄 Unduh Word (.DOC)
                       </button>
                     </div>
                   </div>
@@ -2059,7 +1846,6 @@
 
                   {generatedRPPM && (
                     <div className="space-y-6 text-xs text-slate-800">
-                      {/* Kop Resmi */}
                       <div className="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
                         <p className="font-bold text-[11px] uppercase tracking-wider text-slate-600">
                           KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH
@@ -2075,19 +1861,13 @@
                         </p>
                       </div>
 
-                      {/* Landasan Regulasi */}
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                        <h4 className="font-extrabold text-slate-900 uppercase mb-1.5">
-                          Landasan Regulasi & Standar Penyusunan Perangkat Ajar
-                        </h4>
+                        <h4 className="font-extrabold text-slate-900 uppercase mb-1.5">Landasan Regulasi</h4>
                         <ol className="list-decimal ml-5 space-y-0.5 text-[11px] text-slate-700">
-                          {generatedRPPM.landasanRegulasi.map((reg, i) => (
-                            <li key={i}>{reg}</li>
-                          ))}
+                          {generatedRPPM.landasanRegulasi.map((reg, i) => <li key={i}>{reg}</li>)}
                         </ol>
                       </div>
 
-                      {/* BAGIAN I */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Bagian I. Identitas Modul Ajar & Identifikasi Kesiapan Belajar
@@ -2147,7 +1927,6 @@
                         </table>
                       </div>
 
-                      {/* BAGIAN II */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Bagian II. Desain Pembelajaran Mendalam
@@ -2177,9 +1956,7 @@
                               <th className="border p-2 bg-slate-50 text-left">Pertanyaan Pemantik</th>
                               <td className="border p-2">
                                 <ul className="list-disc ml-4">
-                                  {generatedRPPM.desainPembelajaran.pertanyaanPemantik.map((q, i) => (
-                                    <li key={i}>{q}</li>
-                                  ))}
+                                  {generatedRPPM.desainPembelajaran.pertanyaanPemantik.map((q, i) => <li key={i}>{q}</li>)}
                                 </ul>
                               </td>
                             </tr>
@@ -2208,7 +1985,6 @@
                         </table>
                       </div>
 
-                      {/* BAGIAN III */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Bagian III. Pengalaman Belajar Mendalam & Refleksi Guru
@@ -2221,9 +1997,7 @@
                             <div>
                               <p className="font-bold text-slate-700">1. Kegiatan Awal ({p.pendahuluanDurasi}):</p>
                               <ul className="list-disc ml-5 text-slate-600">
-                                {p.pendahuluan.map((item, i) => (
-                                  <li key={i}>{item}</li>
-                                ))}
+                                {p.pendahuluan.map((item, i) => <li key={i}>{item}</li>)}
                               </ul>
                             </div>
                             <div className="space-y-1">
@@ -2238,9 +2012,7 @@
                             <div>
                               <p className="font-bold text-slate-700">3. Kegiatan Penutup ({p.penutupDurasi}):</p>
                               <ul className="list-disc ml-5 text-slate-600">
-                                {p.penutup.map((item, i) => (
-                                  <li key={i}>{item}</li>
-                                ))}
+                                {p.penutup.map((item, i) => <li key={i}>{item}</li>)}
                               </ul>
                             </div>
                           </div>
@@ -2267,7 +2039,6 @@
                         </div>
                       </div>
 
-                      {/* BAGIAN IV */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Bagian IV. Rancangan Asesmen & Rubrik Ketercapaian (KKTP)
@@ -2313,7 +2084,6 @@
                         </table>
                       </div>
 
-                      {/* LAMPIRAN 1: LKPD DINAMIS */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Lampiran 1. Lembar Kerja Peserta Didik (LKPD)
@@ -2328,17 +2098,13 @@
                           <table className="w-full border-collapse border border-slate-300 text-[11px]">
                             <thead>
                               <tr className="bg-slate-100">
-                                {generatedRPPM.lampiran1LKPD.tabelStudiKasus.headers.map((h, i) => (
-                                  <th key={i} className="border p-1.5">{h}</th>
-                                ))}
+                                {generatedRPPM.lampiran1LKPD.tabelStudiKasus.headers.map((h, i) => <th key={i} className="border p-1.5">{h}</th>)}
                               </tr>
                             </thead>
                             <tbody>
                               {generatedRPPM.lampiran1LKPD.tabelStudiKasus.rows.map((row, rIdx) => (
                                 <tr key={rIdx}>
-                                  {row.map((cell, cIdx) => (
-                                    <td key={cIdx} className="border p-1.5">{cell}</td>
-                                  ))}
+                                  {row.map((cell, cIdx) => <td key={cIdx} className="border p-1.5">{cell}</td>)}
                                 </tr>
                               ))}
                             </tbody>
@@ -2348,9 +2114,7 @@
                         <div className="space-y-1.5">
                           <p className="font-bold">Aktivitas 1: Eksplorasi & Analisis Terstruktur (Skor Maks. 20)</p>
                           <ol className="list-decimal ml-5 space-y-1 text-[11px]">
-                            {generatedRPPM.lampiran1LKPD.aktivitas1.map((item) => (
-                              <li key={item.no}>{item.soal}</li>
-                            ))}
+                            {generatedRPPM.lampiran1LKPD.aktivitas1.map((item) => <li key={item.no}>{item.soal}</li>)}
                           </ol>
                         </div>
 
@@ -2367,7 +2131,6 @@
                         </div>
                       </div>
 
-                      {/* LAMPIRAN 2: KISI-KISI & KUNCI JAWABAN */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Lampiran 2. Kisi-Kisi Instrumen & Kunci Jawaban Pegangan Guru
@@ -2399,7 +2162,6 @@
                         </table>
                       </div>
 
-                      {/* LAMPIRAN 3: GLOSARIUM & DAFTAR PUSTAKA */}
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
                           Lampiran 3. Glosarium & Daftar Pustaka
@@ -2424,14 +2186,11 @@
                         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                           <p className="font-bold mb-1">Daftar Pustaka:</p>
                           <ol className="list-decimal ml-5 space-y-1 text-[11px]">
-                            {generatedRPPM.lampiran3GlosariumPustaka.daftarPustaka.map((dp, i) => (
-                              <li key={i}>{dp}</li>
-                            ))}
+                            {generatedRPPM.lampiran3GlosariumPustaka.daftarPustaka.map((dp, i) => <li key={i}>{dp}</li>)}
                           </ol>
                         </div>
                       </div>
 
-                      {/* Blok Pengesahan Resmi */}
                       <div className="grid grid-cols-2 gap-4 pt-4 text-center border-t-2 border-slate-300">
                         <div>
                           <p>Mengetahui,</p>
@@ -2441,14 +2200,7 @@
                           <p className="text-[11px]">NIP. ....................................................</p>
                         </div>
                         <div>
-                          <p>
-                            Jambi,{' '}
-                            {new Date().toLocaleDateString('id-ID', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })}
-                          </p>
+                          <p>Jambi, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                           <p>Guru Mata Pelajaran Penyusun,</p>
                           <div className="h-14" />
                           <p className="font-bold underline">{generatedRPPM.identitas.namaPenyusun}</p>
@@ -2461,77 +2213,92 @@
               </div>
             )}
 
-            {/* MENU 3: IDE MENGAJAR MENDALAM */}
-            {activeNav === 'ide_mengajar' && (
+            {activeNav === 'pustaka_rppm' && (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-                <h2 className="text-base font-extrabold text-slate-800">
-                  Ide Aktivitas Pembelajaran Mendalam — Topik: {rppmInput.topik}
-                </h2>
-                <div className="grid md:grid-cols-3 gap-4 text-xs">
-                  <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
-                    <span className="px-2.5 py-1 rounded-full bg-indigo-700 text-white font-bold text-[10px]">
-                      Tahap Memahami
-                    </span>
-                    <h3 className="font-extrabold text-sm">Studi Kasus & Bedah Prosedur Nyata</h3>
-                    <p className="text-slate-700">
-                      Siswa menganalisis skenario kasus lapangan di {rppmInput.konteksLokal} untuk menemukan titik kritis penerapan {rppmInput.topik}.
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold text-[10px]">
-                      Tahap Mengaplikasi
-                    </span>
-                    <h3 className="font-extrabold text-sm">Simulasi Roleplay & Klinik Praktik</h3>
-                    <p className="text-slate-700">
-                      Siswa dibagi menjadi tim pelaksana dan tim auditor kualitas untuk mempraktikkan alur kerja {rppmInput.topik} secara bergantian.
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                    <span className="px-2.5 py-1 rounded-full bg-amber-600 text-white font-bold text-[10px]">
-                      Tahap Merefleksi
-                    </span>
-                    <h3 className="font-extrabold text-sm">Galeri Umpan Balik & Jurnal 3-2-1</h3>
-                    <p className="text-slate-700">
-                      Setiap kelompok menempelkan peta konsep solusi dan menulis 3 hal dikuasai, 2 tantangan praktik, serta 1 rencana perbaikan diri.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-800">Pustaka & Arsip RPPM Tersimpan</h2>
+                    <p className="text-xs text-slate-500">Buka kembali, unduh ke Word (.DOC), atau tambahkan referensi pustaka ke Lampiran 3 RPPM.</p>
                   </div>
                 </div>
+
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p className="text-xs font-bold text-slate-700">Tambah Referensi Daftar Pustaka ke Lampiran 3 RPPM Aktif:</p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Contoh: Kemendikdasmen. (2026). Panduan Pembelajaran Mendalam SMK. Jakarta."
+                      value={newCitationText}
+                      onChange={(e) => setNewCitationText(e.target.value)}
+                      className="flex-1 border rounded-xl px-3 py-2 text-xs bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newCitationText.trim()) return;
+                        const nextPustaka = [...rppmInput.customDaftarPustaka, newCitationText.trim()];
+                        const nextInput = { ...rppmInput, customDaftarPustaka: nextPustaka };
+                        setRppmInput(nextInput);
+                        setGeneratedRPPM(buildStandardRPPM({ ...nextInput, namaGuru: currentUser.nama, nipGuru: currentUser.nip || '-', sekolah: schoolSettings.sekolah, kepalaSekolah: schoolSettings.kepalaSekolah, tahunAjaran: schoolSettings.tahunAjaran }));
+                        setNewCitationText('');
+                        alert('Referensi berhasil ditambahkan ke Lampiran 3 RPPM!');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold"
+                    >
+                      + Tambah Sitasi
+                    </button>
+                  </div>
+                </div>
+
+                {savedRPPMList.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">Belum ada RPPM yang disimpan ke arsip. Klik tombol "💾 Simpan ke Arsip" di menu Generator RPPM.</p>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {savedRPPMList.map((item) => (
+                      <div key={item.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">{item.document.identitas.mataPelajaran}</span>
+                            <h3 className="font-extrabold text-sm text-slate-900 mt-1">{item.document.identitas.materiPokok}</h3>
+                            <p className="text-[11px] text-slate-500">{item.document.identitas.faseKelasSemester} • Disimpan: {item.savedAt}</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => { setRppmInput(item.inputSnapshot); setGeneratedRPPM(item.document); setActiveNav('generator_rppm'); }}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white text-xs font-bold"
+                          >
+                            Buka di Editor
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleExportRPPMWord(item.document)}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                          >
+                            Unduh Word (.DOC)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = savedRPPMList.filter((x) => x.id !== item.id);
+                              setSavedRPPMList(updated);
+                              syncToSpreadsheet({ savedRPPMList: updated });
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* MENU 4: GAME PEMBELAJARAN */}
-            {activeNav === 'game_pembelajaran' && (
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-                <h2 className="text-base font-extrabold text-slate-800">
-                  Rancangan Game Edukatif (Joyful Learning) — {rppmInput.mapel}
-                </h2>
-                <div className="grid md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-                    <h3 className="font-extrabold text-indigo-800 text-sm">1. Estafet Kartu Prosedur (Relay Race)</h3>
-                    <p>
-                      <b>Tujuan:</b> Melatih ketepatan urutan langkah kerja pada materi <i>{rppmInput.topik}</i>.
-                    </p>
-                    <p>
-                      <b>Aturan Main:</b> Setiap kelompok menerima kartu langkah kerja acak. Anggota tim berlari estafet menyusun urutan kartu yang benar di papan tulis dalam waktu 3 menit.
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-                    <h3 className="font-extrabold text-emerald-800 text-sm">2. Detektif Ketelitian & Kualitas</h3>
-                    <p>
-                      <b>Tujuan:</b> Mengasah penalaran kritis terhadap kesalahan umum di {rppmInput.konteksLokal}.
-                    </p>
-                    <p>
-                      <b>Aturan Main:</b> Guru menampilkan skenario simulasi dengan 5 kesalahan tersembunyi; kelompok tercepat mengidentifikasi kesalahan beserta solusinya mendapat poin tertinggi.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* MENU 5: AGENDA GURU & DATA SISWA PER KELAS (4 FORMAT RESMI SEKOLAH) */}
             {activeNav === 'agenda_guru' && (
               <div className="space-y-5">
-                {/* Bar Pemilih Kelas & Ekspor Word */}
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-extrabold text-slate-700">Kelas Aktif:</span>
@@ -2545,11 +2312,7 @@
                       }}
                       className="border border-indigo-300 bg-indigo-50 text-indigo-900 font-bold rounded-xl px-3 py-1.5 text-xs"
                     >
-                      {classList.map((cls) => (
-                        <option key={cls} value={cls}>
-                          {cls}
-                        </option>
-                      ))}
+                      {classList.map((cls) => <option key={cls} value={cls}>{cls}</option>)}
                     </select>
                     <div className="flex items-center gap-1">
                       <input
@@ -2587,7 +2350,6 @@
                   </button>
                 </div>
 
-                {/* Sub-Tab 4 Format Resmi + Data Siswa */}
                 <div className="flex flex-wrap gap-2">
                   {[
                     { id: 'buku_agenda', label: '1. Buku Agenda' },
@@ -2609,82 +2371,33 @@
                   ))}
                 </div>
 
-                {/* FORMAT 1: BUKU AGENDA */}
                 {agendaSubTab === 'buku_agenda' && (
                   <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <h3 className="text-center font-extrabold text-sm uppercase">BUKU AGENDA</h3>
-
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
                         if (!bukuAgendaForm.hariTgl || !bukuAgendaForm.materi) return;
-                        let updated;
-                        if (bukuAgendaForm.id) {
-                          updated = bukuAgendaRows.map((r) => (r.id === bukuAgendaForm.id ? bukuAgendaForm : r));
-                        } else {
-                          updated = [...bukuAgendaRows, { ...bukuAgendaForm, id: Date.now().toString() }];
-                        }
+                        const updated = bukuAgendaForm.id
+                          ? bukuAgendaRows.map((r) => (r.id === bukuAgendaForm.id ? bukuAgendaForm : r))
+                          : [...bukuAgendaRows, { ...bukuAgendaForm, id: Date.now().toString() }];
                         setBukuAgendaRows(updated);
                         syncToSpreadsheet({ bukuAgendaRows: updated });
-                        setBukuAgendaForm({
-                          id: null,
-                          hariTgl: '',
-                          kelas: selectedAgendaClass,
-                          jamKe: '1 - 2',
-                          materi: '',
-                          prAda: true,
-                          prKet: '',
-                        });
+                        setBukuAgendaForm({ id: null, hariTgl: '', kelas: selectedAgendaClass, jamKe: '1 - 2', materi: '', prAda: true, prKet: '' });
                       }}
                       className="grid md:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border text-xs"
                     >
-                      <input
-                        type="text"
-                        placeholder="Hari / Tgl (Senin, 1 Des)"
-                        value={bukuAgendaForm.hariTgl}
-                        onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, hariTgl: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Kelas"
-                        value={bukuAgendaForm.kelas}
-                        onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, kelas: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Jam Ke"
-                        value={bukuAgendaForm.jamKe}
-                        onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, jamKe: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Materi Pokok"
-                        value={bukuAgendaForm.materi}
-                        onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, materi: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <select
-                        value={bukuAgendaForm.prAda ? 'ada' : 'tidak'}
-                        onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, prAda: e.target.value === 'ada' })}
-                        className="border rounded-lg px-2 py-1.5"
-                      >
+                      <input type="text" placeholder="Hari / Tgl" value={bukuAgendaForm.hariTgl} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, hariTgl: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input type="text" placeholder="Kelas" value={bukuAgendaForm.kelas} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, kelas: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input type="text" placeholder="Jam Ke" value={bukuAgendaForm.jamKe} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, jamKe: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input type="text" placeholder="Materi Pokok" value={bukuAgendaForm.materi} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, materi: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <select value={bukuAgendaForm.prAda ? 'ada' : 'tidak'} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, prAda: e.target.value === 'ada' })} className="border rounded-lg px-2 py-1.5">
                         <option value="ada">PR/Tugas: Ada</option>
                         <option value="tidak">PR/Tugas: Tidak</option>
                       </select>
                       <div className="flex gap-1">
-                        <input
-                          type="text"
-                          placeholder="Ket PR"
-                          value={bukuAgendaForm.prKet}
-                          onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, prKet: e.target.value })}
-                          className="border rounded-lg px-2 py-1.5 w-full"
-                        />
-                        <button type="submit" className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold">
-                          {bukuAgendaForm.id ? 'Update' : 'Tambah'}
-                        </button>
+                        <input type="text" placeholder="Ket PR" value={bukuAgendaForm.prKet} onChange={(e) => setBukuAgendaForm({ ...bukuAgendaForm, prKet: e.target.value })} className="border rounded-lg px-2 py-1.5 w-full" />
+                        <button type="submit" className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold">{bukuAgendaForm.id ? 'Update' : 'Tambah'}</button>
                       </div>
                     </form>
 
@@ -2718,24 +2431,8 @@
                               <td className="border border-slate-400 p-2 text-center font-bold">{!r.prAda ? '✓' : ''}</td>
                               <td className="border border-slate-400 p-2">{r.prKet}</td>
                               <td className="border border-slate-400 p-2 text-center space-x-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setBukuAgendaForm(r)}
-                                  className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold"
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = bukuAgendaRows.filter((x) => x.id !== r.id);
-                                    setBukuAgendaRows(updated);
-                                    syncToSpreadsheet({ bukuAgendaRows: updated });
-                                  }}
-                                  className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"
-                                >
-                                  Delete
-                                </button>
+                                <button type="button" onClick={() => setBukuAgendaForm(r)} className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Edit</button>
+                                <button type="button" onClick={() => { const updated = bukuAgendaRows.filter((x) => x.id !== r.id); setBukuAgendaRows(updated); syncToSpreadsheet({ bukuAgendaRows: updated }); }} className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold">Delete</button>
                               </td>
                             </tr>
                           ))}
@@ -2745,114 +2442,47 @@
 
                     <div className="grid grid-cols-2 gap-4 pt-4 text-xs text-center">
                       <div>
-                        <p>Mengetahui,</p>
-                        <p>WKS. Bid. Kurikulum</p>
-                        <div className="h-12" />
-                        <input
-                          value={wksKurikulumName}
-                          onChange={(e) => setWksKurikulumName(e.target.value)}
-                          className="text-center font-bold underline border-b border-dashed"
-                        />
+                        <p>Mengetahui,</p><p>WKS. Bid. Kurikulum</p><div className="h-12" />
+                        <input value={wksKurikulumName} onChange={(e) => setWksKurikulumName(e.target.value)} className="text-center font-bold underline border-b border-dashed" />
                       </div>
                       <div>
-                        <p>Jambi, ............................</p>
-                        <p>Guru Bidang Studi</p>
-                        <div className="h-12" />
+                        <p>Jambi, ............................</p><p>Guru Bidang Studi</p><div className="h-12" />
                         <p className="font-bold underline">{currentUser.nama}</p>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* FORMAT 2: CATATAN HARIAN KETERLAKSANAAN TUGAS GURU */}
                 {agendaSubTab === 'catatan_harian' && (
                   <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <div className="text-center">
-                      <h3 className="font-extrabold text-sm uppercase">
-                        CATATAN HARIAN KETERLAKSANAAN TUGAS GURU
-                      </h3>
+                      <h3 className="font-extrabold text-sm uppercase">CATATAN HARIAN KETERLAKSANAAN TUGAS GURU</h3>
                       <p className="font-bold text-xs">{schoolSettings.sekolah}</p>
                     </div>
-
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
                         if (!catatanForm.hariTgl || !catatanForm.materi) return;
-                        let updated;
-                        if (catatanForm.id) {
-                          updated = catatanRows.map((r) => (r.id === catatanForm.id ? catatanForm : r));
-                        } else {
-                          updated = [...catatanRows, { ...catatanForm, id: Date.now().toString() }];
-                        }
+                        const updated = catatanForm.id
+                          ? catatanRows.map((r) => (r.id === catatanForm.id ? catatanForm : r))
+                          : [...catatanRows, { ...catatanForm, id: Date.now().toString() }];
                         setCatatanRows(updated);
                         syncToSpreadsheet({ catatanRows: updated });
-                        setCatatanForm({
-                          id: null,
-                          hariTgl: '',
-                          jam: '1 - 2',
-                          kelas: selectedAgendaClass,
-                          materi: '',
-                          permasalahan: '',
-                          solusi: '',
-                          masuk: '30',
-                          tidakMasuk: '0',
-                        });
+                        setCatatanForm({ id: null, hariTgl: '', jam: '1 - 2', kelas: selectedAgendaClass, materi: '', permasalahan: '', solusi: '', masuk: '30', tidakMasuk: '0' });
                       }}
                       className="grid md:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border text-xs"
                     >
-                      <input
-                        placeholder="Hari / Tanggal"
-                        value={catatanForm.hariTgl}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, hariTgl: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        placeholder="Jam"
-                        value={catatanForm.jam}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, jam: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        placeholder="Kelas"
-                        value={catatanForm.kelas}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, kelas: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        placeholder="Materi"
-                        value={catatanForm.materi}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, materi: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        placeholder="Permasalahan Siswa"
-                        value={catatanForm.permasalahan}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, permasalahan: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
-                      <input
-                        placeholder="Solusi"
-                        value={catatanForm.solusi}
-                        onChange={(e) => setCatatanForm({ ...catatanForm, solusi: e.target.value })}
-                        className="border rounded-lg px-2.5 py-1.5"
-                      />
+                      <input placeholder="Hari / Tanggal" value={catatanForm.hariTgl} onChange={(e) => setCatatanForm({ ...catatanForm, hariTgl: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input placeholder="Jam" value={catatanForm.jam} onChange={(e) => setCatatanForm({ ...catatanForm, jam: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input placeholder="Kelas" value={catatanForm.kelas} onChange={(e) => setCatatanForm({ ...catatanForm, kelas: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input placeholder="Materi" value={catatanForm.materi} onChange={(e) => setCatatanForm({ ...catatanForm, materi: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input placeholder="Permasalahan Siswa" value={catatanForm.permasalahan} onChange={(e) => setCatatanForm({ ...catatanForm, permasalahan: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
+                      <input placeholder="Solusi" value={catatanForm.solusi} onChange={(e) => setCatatanForm({ ...catatanForm, solusi: e.target.value })} className="border rounded-lg px-2.5 py-1.5" />
                       <div className="flex gap-1">
-                        <input
-                          placeholder="Masuk"
-                          value={catatanForm.masuk}
-                          onChange={(e) => setCatatanForm({ ...catatanForm, masuk: e.target.value })}
-                          className="border rounded-lg px-2 py-1.5 w-1/2"
-                        />
-                        <input
-                          placeholder="Tdk Masuk"
-                          value={catatanForm.tidakMasuk}
-                          onChange={(e) => setCatatanForm({ ...catatanForm, tidakMasuk: e.target.value })}
-                          className="border rounded-lg px-2 py-1.5 w-1/2"
-                        />
+                        <input placeholder="Masuk" value={catatanForm.masuk} onChange={(e) => setCatatanForm({ ...catatanForm, masuk: e.target.value })} className="border rounded-lg px-2 py-1.5 w-1/2" />
+                        <input placeholder="Tdk Masuk" value={catatanForm.tidakMasuk} onChange={(e) => setCatatanForm({ ...catatanForm, tidakMasuk: e.target.value })} className="border rounded-lg px-2 py-1.5 w-1/2" />
                       </div>
-                      <button type="submit" className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold">
-                        {catatanForm.id ? 'Update Catatan' : 'Tambah Catatan'}
-                      </button>
+                      <button type="submit" className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold">{catatanForm.id ? 'Update Catatan' : 'Tambah Catatan'}</button>
                     </form>
 
                     <div className="overflow-x-auto">
@@ -2864,9 +2494,7 @@
                             <th rowSpan="2" className="border border-slate-400 p-2">JAM</th>
                             <th rowSpan="2" className="border border-slate-400 p-2">KELAS</th>
                             <th rowSpan="2" className="border border-slate-400 p-2">MATERI</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2">
-                              PERMASALAHAN YANG DIHADAPI SISWA SAAT PROSES BELAJAR
-                            </th>
+                            <th rowSpan="2" className="border border-slate-400 p-2">PERMASALAHAN SISWA</th>
                             <th rowSpan="2" className="border border-slate-400 p-2">SOLUSI</th>
                             <th colSpan="2" className="border border-slate-400 p-1">JUMLAH SISWA</th>
                             <th rowSpan="2" className="border border-slate-400 p-2 w-28">Aksi</th>
@@ -2889,29 +2517,399 @@
                               <td className="border border-slate-400 p-2 text-center">{r.masuk}</td>
                               <td className="border border-slate-400 p-2 text-center">{r.tidakMasuk}</td>
                               <td className="border border-slate-400 p-2 text-center space-x-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setCatatanForm(r)}
-                                  className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold"
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = catatanRows.filter((x) => x.id !== r.id);
-                                    setCatatanRows(updated);
-                                    syncToSpreadsheet({ catatanRows: updated });
-                                  }}
-                                  className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"
-                                >
-                                  Delete
-                                </button>
+                                <button type="button" onClick={() => setCatatanForm(r)} className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Edit</button>
+                                <button type="button" onClick={() => { const updated = catatanRows.filter((x) => x.id !== r.id); setCatatanRows(updated); syncToSpreadsheet({ catatanRows: updated }); }} className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold">Delete</button>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
+                  </div>
+                )}
 
-                    <div className="grid grid-
+                {agendaSubTab === 'daftar_hadir' && (
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div className="text-center">
+                      <h3 className="font-extrabold text-sm uppercase">DAFTAR HADIR SISWA</h3>
+                      <p className="font-bold text-xs">{schoolSettings.sekolah} • TAHUN AJARAN {schoolSettings.tahunAjaran}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 items-center text-xs bg-slate-50 p-3 rounded-xl border">
+                      <span><b>Kelas:</b> {selectedAgendaClass}</span>
+                      <span><b>Wali Kelas:</b> <input value={waliKelasName} onChange={(e) => setWaliKelasName(e.target.value)} className="border rounded px-2 py-0.5" /></span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse border border-slate-400 text-xs">
+                        <thead>
+                          <tr className="bg-slate-100 text-center">
+                            <th rowSpan="2" className="border border-slate-400 p-2 w-12">NO.</th>
+                            <th rowSpan="2" className="border border-slate-400 p-2">NIPD/NIS</th>
+                            <th rowSpan="2" className="border border-slate-400 p-2">NAMA SISWA</th>
+                            <th colSpan="3" className="border border-slate-400 p-1">ABSENSI</th>
+                            <th rowSpan="2" className="border border-slate-400 p-2 w-14">JMLH</th>
+                            <th rowSpan="2" className="border border-slate-400 p-2 w-14">%</th>
+                            <th rowSpan="2" className="border border-slate-400 p-2">KET</th>
+                          </tr>
+                          <tr className="bg-slate-100 text-center">
+                            <th className="border border-slate-400 p-1 w-14">S</th>
+                            <th className="border border-slate-400 p-1 w-14">I</th>
+                            <th className="border border-slate-400 p-1 w-14">A</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classStudents.map((s, idx) => {
+                            const att = attendanceMap[s.id] || { S: 0, I: 0, A: 0 };
+                            const jml = Number(att.S || 0) + Number(att.I || 0) + Number(att.A || 0);
+                            const pct = Math.max(0, 100 - jml * 5);
+                            return (
+                              <tr key={s.id}>
+                                <td className="border border-slate-400 p-2 text-center">{idx + 1}</td>
+                                <td className="border border-slate-400 p-2">{s.nis}</td>
+                                <td className="border border-slate-400 p-2 font-semibold">{s.nama}</td>
+                                {['S', 'I', 'A'].map((k) => (
+                                  <td key={k} className="border border-slate-400 p-1 text-center">
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      value={att[k] || 0}
+                                      onChange={(e) => {
+                                        const nextMap = { ...attendanceMap, [s.id]: { ...att, [k]: Number(e.target.value) } };
+                                        setAttendanceMap(nextMap);
+                                        syncToSpreadsheet({ attendanceMap: nextMap });
+                                      }}
+                                      className="w-12 text-center border rounded py-0.5"
+                                    />
+                                  </td>
+                                ))}
+                                <td className="border border-slate-400 p-2 text-center font-bold">{jml}</td>
+                                <td className="border border-slate-400 p-2 text-center">{pct}%</td>
+                                <td className="border border-slate-400 p-1">
+                                  <input
+                                    type="text"
+                                    value={attendanceMetaMap[s.id] || ''}
+                                    onChange={(e) => {
+                                      const nextMeta = { ...attendanceMetaMap, [s.id]: e.target.value };
+                                      setAttendanceMetaMap(nextMeta);
+                                      syncToSpreadsheet({ attendanceMetaMap: nextMeta });
+                                    }}
+                                    className="w-full border rounded px-1.5 py-0.5"
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {agendaSubTab === 'daftar_nilai' && (
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div className="text-center">
+                      <h3 className="font-extrabold text-sm uppercase">DAFTAR NILAI (NILAI PENGETAHUAN)</h3>
+                      <p className="text-xs font-bold">MATA PELAJARAN: {rppmInput.mapel} • KELAS: {selectedAgendaClass}</p>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse border border-slate-400 text-xs">
+                        <thead>
+                          <tr className="bg-slate-100 text-center">
+                            <th className="border border-slate-400 p-2 w-10">No.</th>
+                            <th className="border border-slate-400 p-2">NAMA</th>
+                            <th className="border border-slate-400 p-2 w-16">Sumatif 1</th>
+                            <th className="border border-slate-400 p-2 w-16">Sumatif 2</th>
+                            <th className="border border-slate-400 p-2 w-16">Sumatif 3</th>
+                            <th className="border border-slate-400 p-2 w-14">RNS</th>
+                            <th className="border border-slate-400 p-2 w-16">ASTS</th>
+                            <th className="border border-slate-400 p-2 w-16">SAS</th>
+                            <th className="border border-slate-400 p-2 w-14">LHBS</th>
+                            <th className="border border-slate-400 p-2">Deskripsi LHBS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classStudents.map((s, idx) => {
+                            const g = gradesMap[s.id] || { s1: 80, s2: 82, s3: 85 };
+                            const rns = Math.round(((Number(g.s1) || 0) + (Number(g.s2) || 0) + (Number(g.s3) || 0)) / 3);
+                            const ex = extraGradeMetaMap[s.id] || { asts: 80, sas: 82, deskripsi: 'Tuntas mencapai kompetensi.' };
+                            const lhbs = Math.round((rns + Number(ex.asts || 0) + Number(ex.sas || 0)) / 3);
+                            return (
+                              <tr key={s.id}>
+                                <td className="border border-slate-400 p-2 text-center">{idx + 1}</td>
+                                <td className="border border-slate-400 p-2 font-semibold">{s.nama}</td>
+                                {['s1', 's2', 's3'].map((k) => (
+                                  <td key={k} className="border border-slate-400 p-1 text-center">
+                                    <input
+                                      type="number"
+                                      value={g[k]}
+                                      onChange={(e) => {
+                                        const nextG = { ...gradesMap, [s.id]: { ...g, [k]: Number(e.target.value) } };
+                                        setGradesMap(nextG);
+                                        syncToSpreadsheet({ gradesMap: nextG });
+                                      }}
+                                      className="w-12 text-center border rounded py-0.5"
+                                    />
+                                  </td>
+                                ))}
+                                <td className="border border-slate-400 p-2 text-center font-bold bg-slate-50">{rns}</td>
+                                {['asts', 'sas'].map((k) => (
+                                  <td key={k} className="border border-slate-400 p-1 text-center">
+                                    <input
+                                      type="number"
+                                      value={ex[k]}
+                                      onChange={(e) => {
+                                        const nextEx = { ...extraGradeMetaMap, [s.id]: { ...ex, [k]: Number(e.target.value) } };
+                                        setExtraGradeMetaMap(nextEx);
+                                        syncToSpreadsheet({ extraGradeMetaMap: nextEx });
+                                      }}
+                                      className="w-12 text-center border rounded py-0.5"
+                                    />
+                                  </td>
+                                ))}
+                                <td className="border border-slate-400 p-2 text-center font-extrabold text-indigo-800 bg-indigo-50">{lhbs}</td>
+                                <td className="border border-slate-400 p-1">
+                                  <input
+                                    type="text"
+                                    value={ex.deskripsi}
+                                    onChange={(e) => {
+                                      const nextEx = { ...extraGradeMetaMap, [s.id]: { ...ex, deskripsi: e.target.value } };
+                                      setExtraGradeMetaMap(nextEx);
+                                      syncToSpreadsheet({ extraGradeMetaMap: nextEx });
+                                    }}
+                                    className="w-full border rounded px-1.5 py-0.5"
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {agendaSubTab === 'data_siswa' && (
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                      <div>
+                        <h3 className="font-extrabold text-sm text-slate-800">Manajemen Data Siswa — Kelas {selectedAgendaClass}</h3>
+                        <p className="text-[11px] text-slate-500">Unduh Form Template resmi terlebih dahulu sebelum mengunggah data siswa.</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={handleDownloadStudentTemplate} className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                          ⬇️ Unduh Form Template Excel (.CSV)
+                        </button>
+                        <label className="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">
+                          ⬆️ Upload Data Siswa Excel
+                          <input type="file" accept=".csv,.txt" onChange={handleUploadStudentFile} className="hidden" />
+                        </label>
+                      </div>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!studentForm.nama.trim()) return;
+                        const updated = studentForm.id
+                          ? students.map((s) => (s.id === studentForm.id ? { ...studentForm, kelas: selectedAgendaClass } : s))
+                          : [...students, { id: Date.now().toString(), nis: studentForm.nis || '-', nama: studentForm.nama.trim(), kelas: selectedAgendaClass }];
+                        setStudents(updated);
+                        syncToSpreadsheet({ students: updated });
+                        setStudentForm({ id: null, nis: '', nama: '', kelas: selectedAgendaClass });
+                      }}
+                      className="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border text-xs"
+                    >
+                      <input placeholder="NIPD / NIS" value={studentForm.nis} onChange={(e) => setStudentForm({ ...studentForm, nis: e.target.value })} className="border rounded-lg px-3 py-1.5" />
+                      <input placeholder="Nama Lengkap Siswa" value={studentForm.nama} onChange={(e) => setStudentForm({ ...studentForm, nama: e.target.value })} className="border rounded-lg px-3 py-1.5 flex-1" />
+                      <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">{studentForm.id ? 'Simpan Perubahan' : '+ Tambah Siswa'}</button>
+                    </form>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse border border-slate-300 text-xs">
+                        <thead>
+                          <tr className="bg-slate-100">
+                            <th className="border p-2 w-12">No.</th>
+                            <th className="border p-2">NIPD/NIS</th>
+                            <th className="border p-2">Nama Siswa</th>
+                            <th className="border p-2">Kelas</th>
+                            <th className="border p-2 w-32">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classStudents.map((s, idx) => (
+                            <tr key={s.id}>
+                              <td className="border p-2 text-center">{idx + 1}</td>
+                              <td className="border p-2">{s.nis}</td>
+                              <td className="border p-2 font-semibold">{s.nama}</td>
+                              <td className="border p-2">{s.kelas}</td>
+                              <td className="border p-2 text-center space-x-1">
+                                <button type="button" onClick={() => setStudentForm(s)} className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Edit</button>
+                                <button type="button" onClick={() => { const updated = students.filter((x) => x.id !== s.id); setStudents(updated); syncToSpreadsheet({ students: updated }); }} className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold">Delete</button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeNav === 'panduan_kurikulum' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-800">Panduan Kurikulum Nasional 2026 & Pembelajaran Mendalam</h2>
+                  <p className="text-xs text-slate-500">Acuan resmi Permendikbudristek No. 16/2022, 21/2022, 12/2024 jo. KepKa BSKAP No. 046/H/KR/2025.</p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-4 text-xs">
+                  {DEEP_PRINCIPLES.map((pr) => (
+                    <div key={pr.id} className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                      <h3 className="font-extrabold text-indigo-900 text-sm">{pr.label}</h3>
+                      <p className="text-slate-700">{pr.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <h3 className="font-extrabold text-sm text-slate-800 mb-2">8 Dimensi Profil Lulusan (Standar Nasional 2026)</h3>
+                  <div className="grid md:grid-cols-2 gap-3 text-xs">
+                    {GRADUATE_DIMENSIONS.map((d, i) => (
+                      <div key={d.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                        <p className="font-extrabold text-slate-900">{i + 1}. {d.label}</p>
+                        <p className="text-slate-600 mt-0.5">{d.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeNav === 'glosarium' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-800">Glosarium Kurikulum Nasional & Pembelajaran Mendalam</h2>
+                    <p className="text-xs text-slate-500">Istilah yang ditambahkan otomatis masuk ke Lampiran 3 RPPM Anda.</p>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Cari istilah..."
+                    value={glossarySearch}
+                    onChange={(e) => setGlossarySearch(e.target.value)}
+                    className="border rounded-xl px-3 py-1.5 text-xs"
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border text-xs">
+                  <input
+                    placeholder="Istilah baru..."
+                    value={newGlossaryTerm.istilah}
+                    onChange={(e) => setNewGlossaryTerm({ ...newGlossaryTerm, istilah: e.target.value })}
+                    className="border rounded-lg px-2.5 py-1.5 bg-white"
+                  />
+                  <input
+                    placeholder="Definisi operasional..."
+                    value={newGlossaryTerm.arti}
+                    onChange={(e) => setNewGlossaryTerm({ ...newGlossaryTerm, arti: e.target.value })}
+                    className="border rounded-lg px-2.5 py-1.5 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newGlossaryTerm.istilah.trim() || !newGlossaryTerm.arti.trim()) return;
+                      const nextGlos = [...rppmInput.customGlosarium, { istilah: newGlossaryTerm.istilah.trim(), arti: newGlossaryTerm.arti.trim() }];
+                      const nextInput = { ...rppmInput, customGlosarium: nextGlos };
+                      setRppmInput(nextInput);
+                      setGeneratedRPPM(buildStandardRPPM({ ...nextInput, namaGuru: currentUser.nama, nipGuru: currentUser.nip || '-', sekolah: schoolSettings.sekolah, kepalaSekolah: schoolSettings.kepalaSekolah, tahunAjaran: schoolSettings.tahunAjaran }));
+                      setNewGlossaryTerm({ istilah: '', arti: '' });
+                      alert('Istilah glosarium berhasil ditambahkan ke Lampiran 3 RPPM!');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold"
+                  >
+                    + Sisipkan ke Glosarium RPPM
+                  </button>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-3 text-xs">
+                  {filteredGlossary.map((g, idx) => (
+                    <div key={idx} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                      <p className="font-extrabold text-indigo-900">{g.istilah}</p>
+                      <p className="text-slate-700 mt-1">{g.arti}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeNav === 'pengaturan' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4 max-w-2xl">
+                <h2 className="text-base font-extrabold text-slate-800">Identitas Penyusun & Pengaturan Satuan Pendidikan</h2>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Nama Satuan Pendidikan</label>
+                  <input
+                    className="w-full border rounded-xl px-3 py-2 text-xs"
+                    value={schoolSettings.sekolah}
+                    onChange={(e) => setSchoolSettings({ ...schoolSettings, sekolah: e.target.value })}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Nama Kepala Sekolah</label>
+                    <input
+                      className="w-full border rounded-xl px-3 py-2 text-xs"
+                      value={schoolSettings.kepalaSekolah}
+                      onChange={(e) => setSchoolSettings({ ...schoolSettings, kepalaSekolah: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Tahun Ajaran</label>
+                    <input
+                      className="w-full border rounded-xl px-3 py-2 text-xs"
+                      value={schoolSettings.tahunAjaran}
+                      onChange={(e) => setSchoolSettings({ ...schoolSettings, tahunAjaran: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">URL Web App Google Apps Script (Sinkronisasi Cloud)</label>
+                  <input
+                    type="url"
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    value={gasUrl}
+                    onChange={(e) => { setGasUrl(e.target.value); localStorage.setItem('ag_gas_url', e.target.value); }}
+                    className="w-full border rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleGenerateRPPMClick();
+                      syncToSpreadsheet({ schoolSettings });
+                      alert('Identitas diperbarui ke dokumen RPPM & disinkronkan!');
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-indigo-700 text-white text-xs font-bold"
+                  >
+                    Simpan & Terapkan ke RPPM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pullFromSpreadsheet()}
+                    className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                  >
+                    ⬇️ Tarik Data Terbaru dari Spreadsheet
+                  </button>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

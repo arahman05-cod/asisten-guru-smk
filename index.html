@@ -53,9 +53,220 @@
       tahunAjaran: '2026/2027',
     };
 
+    // Helper: Hitung otomatis alokasi menit per pertemuan dari string alokasiWaktu (misal "4 x 45 Menit")
+    function computeTimeBreakdown(alokasiWaktu, totalPertemuan) {
+      const match = String(alokasiWaktu).match(/(\d+)\s*[x×*]\s*(\d+)/i);
+      let totalMenitKeseluruhan = 180;
+      if (match) {
+        totalMenitKeseluruhan = Number(match[1]) * Number(match[2]);
+      } else {
+        const singleNum = String(alokasiWaktu).match(/(\d+)\s*menit/i);
+        if (singleNum) totalMenitKeseluruhan = Number(singleNum[1]);
+      }
+      const perPertemuan = Math.max(45, Math.round(totalMenitKeseluruhan / Math.max(1, totalPertemuan)));
+      const awal = Math.max(10, Math.round(perPertemuan * 0.15));
+      const penutup = Math.max(10, Math.round(perPertemuan * 0.15));
+      const inti = Math.max(25, perPertemuan - awal - penutup);
+      const memahami = Math.round(inti * 0.3);
+      const mengaplikasi = Math.round(inti * 0.45);
+      const merefleksi = Math.max(5, inti - memahami - mengaplikasi);
+      return { perPertemuan, awal, inti, penutup, memahami, mengaplikasi, merefleksi };
+    }
+
+    // Helper: Bangun LKPD, Soal PG, Kisi-Kisi & Kunci Jawaban Dinamis sesuai Mapel & Topik Guru
+    function buildDynamicLKPDAndBankSoal(mapel, topik, konteksLokal, kompetensiAwal) {
+      const mLower = `${mapel} ${topik}`.toLowerCase();
+      const isKKA =
+        mLower.includes('koding') ||
+        mLower.includes('kecerdasan artifisial') ||
+        mLower.includes('excel') ||
+        mLower.includes('cell') ||
+        mLower.includes('spreadsheet') ||
+        mLower.includes('informatika');
+
+      if (isKKA) {
+        return {
+          judulLKPD: `Simulasi Pengolahan Data & Komputasi: ${topik}`,
+          ringkasanMateri: `1. Kolom (Column) ditandai huruf kapital (A, B, C...) dan Baris (Row) ditandai angka (1, 2, 3...).\n2. Alamat Cell ditulis mendahulukan huruf kolom diikuti nomor baris (contoh: C4).\n3. Rumus dinamis wajib diawali tanda sama dengan (=) dengan operator standar (+, -, *, /) serta fungsi agregat (SUM, AVERAGE, MIN, MAX, COUNT) dan referensi absolut ($).`,
+          tabelStudiKasus: {
+            caption: 'Tabel Referensi: Simulasi Transaksi Kasir Digital & Data Sensor',
+            headers: ['Baris \\ Kolom', 'A (No)', 'B (Item)', 'C (Harga/Nilai)', 'D (Qty)', 'E (Potongan)', 'F (Total)'],
+            rows: [
+              ['3', '1', 'Paket Data Sensor A', '10000', '3', '2000', '=C3*D3-E3'],
+              ['4', '2', 'Modul Mikrokontroler', '15000', '2', '3000', '=C4*D4-E4'],
+              ['5', '3', 'Kabel Jumper Set', '5000', '4', '0', '=C5*D5-E5'],
+            ],
+          },
+          aktivitas1: [
+            { no: 1, soal: `Identifikasi posisi koordinat alamat cell yang menyimpan nilai data '15000' pada tabel referensi di atas!`, kunci: 'C4 (Perpotongan Kolom C dan Baris 4)', skor: 4 },
+            { no: 2, soal: `Tuliskan sintaksis rumus manual dinamis pada cell F3 untuk menghitung Total = (Harga × Qty) - Potongan!`, kunci: '=C3*D3-E3', skor: 4 },
+            { no: 3, soal: `Tuliskan rumus fungsi agregat pada cell F6 untuk menjumlahkan seluruh total transaksi dari F3 sampai F5!`, kunci: '=SUM(F3:F5)', skor: 4 },
+            { no: 4, soal: `Jelaskan mengapa penggunaan referensi sel (=C3*D3-E3) lebih unggul dibanding menulis angka konstan (=10000*3-2000)!`, kunci: 'Karena hasil otomatis terhitung ulang saat nilai input berubah tanpa mengedit rumus.', skor: 4 },
+            { no: 5, soal: `Apa fungsi simbol tanda dolar ($E$1) ketika rumus disalin ke baris di bawahnya?`, kunci: 'Mengunci alamat sel (referensi absolut) agar tidak bergeser saat disalin.', skor: 4 },
+          ],
+          aktivitas2PG: [
+            {
+              no: 1,
+              tanya: `Setiap penulisan rumus komputasi pada lembar kerja pengolah angka wajib diawali dengan karakter simbol ....`,
+              opsi: ['A. Tanda pagar (#)', 'B. Tanda sama dengan (=)', 'C. Tanda bintang (*)', 'D. Tanda titik dua (:)', 'E. Tanda petik (")'],
+              kunci: 'B',
+              bahas: 'Simbol (=) menandai bahwa isi sel adalah ekspresi rumus yang harus dievaluasi komputer.',
+            },
+            {
+              no: 2,
+              tanya: `Apabila rumus =C4*D4-E4 dieksekusi berdasarkan data baris ke-4 tabel referensi (Harga 15000, Qty 2, Potongan 3000), maka nilai keluarannya adalah ....`,
+              opsi: ['A. 24.000', 'B. 27.000', 'C. 30.000', 'D. 33.000', 'E. 12.000'],
+              kunci: 'B',
+              bahas: '(15.000 × 2) - 3.000 = 30.000 - 3.000 = 27.000.',
+            },
+            {
+              no: 3,
+              tanya: `Fungsi agregat yang digunakan untuk menghitung nilai rata-rata dari sekumpulan data numerik pada rentang G2:G20 adalah ....`,
+              opsi: ['A. =SUM(G2:G20)', 'B. =COUNT(G2:G20)', 'C. =AVERAGE(G2:G20)', 'D. =MAX(G2:G20)', 'E. =MIN(G2:G20)'],
+              kunci: 'C',
+              bahas: 'AVERAGE menghitung rata-rata aritmetika sel numerik dalam rentang.',
+            },
+            {
+              no: 4,
+              tanya: `Mengapa penulisan =C5*D5 tanpa menyertakan pengurangan sel diskon E5 dinilai kurang tepat secara logika pemrograman meskipun kebetulan bernilai 0?`,
+              opsi: [
+                'A. Karena struktur algoritma menjadi tidak dinamis jika suatu saat nilai diskon E5 diisi angka',
+                'B. Karena tanda bintang tidak valid untuk perkalian',
+                'C. Karena baris ke-5 tidak boleh dikalikan',
+                'D. Karena menghasilkan pesan galat #DIV/0!',
+                'E. Karena harus menggunakan tanda kurung siku',
+              ],
+              kunci: 'A',
+              bahas: 'Algoritma harus mencakup seluruh variabel sel agar adaptif saat data berubah.',
+            },
+            {
+              no: 5,
+              tanya: `Dalam konteks persiapan dataset Kecerdasan Artifisial (AI), tahapan membersihkan sel yang berisi teks salah ketik agar tidak memicu galat #VALUE! disebut ....`,
+              opsi: ['A. Overfitting', 'B. Data Cleaning', 'C. Hardware Rendering', 'D. Cloud Hosting', 'E. Compiler Error'],
+              kunci: 'B',
+              bahas: 'Data cleaning memastikan tipe data bersih dan konsisten sebelum diproses model.',
+            },
+          ],
+        };
+      }
+
+      // Template Dinamis Adaptif untuk Semua Mata Pelajaran Umum & Vokasi/Kejuruan
+      return {
+        judulLKPD: `Eksplorasi Studi Kasus & Penerapan Prosedural: ${topik}`,
+        ringkasanMateri: `1. Konsep Inti ${topik}: Pemahaman prinsip dasar, standar operasional, dan landasan prosedural pada mata pelajaran ${mapel}.\n2. Kontekstualisasi Lapangan: Penerapan ${topik} pada situasi nyata di ${konteksLokal}.\n3. Pengendalian Mutu & Keselamatan: Identifikasi potensi kendala teknis serta langkah mitigasi/solusi terukur sesuai standar profesi.`,
+        tabelStudiKasus: {
+          caption: `Tabel Observasi & Analisis Studi Kasus — ${topik} (${konteksLokal})`,
+          headers: ['Tahap Kerja', 'Aspek yang Diamati', 'Standar Prosedur Ideal', 'Temuan Kasus Lapangan', 'Rekomendasi Solusi'],
+          rows: [
+            ['1. Persiapan', `Kesiapan alat, bahan, & prasyarat (${kompetensiAwal})`, 'Lengkap, terverifikasi, dan sesuai SOP', 'Ditemukan ketidaksesuaian persiapan awal', 'Pengecekan daftar tilik sebelum memulai'],
+            ['2. Pelaksanaan', `Implementasi inti prosedur ${topik}`, 'Urutan langkah sistematis, presisi, & aman', 'Terjadi hambatan teknis pada tahap tengah', 'Evaluasi ulang alur kerja & koreksi terukur'],
+            ['3. Evaluasi', `Verifikasi hasil akhir & pelaporan`, 'Memenuhi kriteria mutu / KKTP', 'Dokumentasi hasil belum lengkap', 'Penyusunan laporan & refleksi perbaikan'],
+          ],
+        },
+        aktivitas1: [
+          {
+            no: 1,
+            soal: `Jelaskan konsep utama serta tujuan penerapan ${topik} dalam ruang lingkup mata pelajaran ${mapel}!`,
+            kunci: `Memahami prinsip kerja, standar kualitas, dan prosedur baku ${topik} secara sistematis.`,
+            skor: 4,
+          },
+          {
+            no: 2,
+            soal: `Identifikasi 3 komponen atau prasyarat penting (${kompetensiAwal}) yang wajib disiapkan sebelum melaksanakan ${topik}!`,
+            kunci: 'Kesiapan perangkat/instrumen kerja, pemahaman instruksi/SOP, dan penerapan prinsip keselamatan kerja.',
+            skor: 4,
+          },
+          {
+            no: 3,
+            soal: `Berdasarkan tabel studi kasus di ${konteksLokal}, analisislah dampak yang terjadi apabila tahapan pelaksanaan ${topik} dilakukan tidak sesuai urutan prosedur!`,
+            kunci: 'Menimbulkan penurunan kualitas hasil kerja, risiko kesalahan teknis, dan ketidakefisienan waktu/sumber daya.',
+            skor: 4,
+          },
+          {
+            no: 4,
+            soal: `Rancanglah langkah solusi perbaikan yang konkret untuk mengatasi hambatan pada tahap pelaksanaan ${topik}!`,
+            kunci: 'Melakukan verifikasi ulang parameter kerja, berkolaborasi dengan tim, dan mendokumentasikan setiap perubahan.',
+            skor: 4,
+          },
+          {
+            no: 5,
+            soal: `Tuliskan kesimpulan reflektif mengenai keterkaitan penguasaan ${topik} dengan kesiapan menghadapi dunia kerja profesional!`,
+            kunci: 'Ketelitian prosedural dan tanggung jawab dalam ${topik} menjadi fondasi kompetensi kerja profesional.',
+            skor: 4,
+          },
+        ],
+        aktivitas2PG: [
+          {
+            no: 1,
+            tanya: `Langkah paling krusial yang harus dilakukan pada tahap awal sebelum menerapkan prosedur ${topik} di ${konteksLokal} adalah ....`,
+            opsi: [
+              'A. Langsung menyusun laporan akhir tanpa pengamatan',
+              'B. Melakukan verifikasi kesiapan prasyarat, instrumen, dan standar operasional (SOP)',
+              'C. Mengabaikan potensi risiko keselamatan kerja',
+              'D. Menunggu evaluasi akhir tanpa pencatatan proses',
+              'E. Mengubah seluruh prosedur baku tanpa dasar analisis',
+            ],
+            kunci: 'B',
+            bahas: 'Verifikasi kesiapan awal menjamin ketepatan dan keamanan pelaksanaan prosedur.',
+          },
+          {
+            no: 2,
+            tanya: `Dalam pendekatan Pembelajaran Mendalam (Deep Learning), tahapan ketika peserta didik mempraktikkan langsung konsep ${topik} pada studi kasus nyata disebut tahap ....`,
+            opsi: [
+              'A. Memahami (Understanding)',
+              'B. Mengaplikasi (Applying)',
+              'C. Mengingat Pasif',
+              'D. Menyalin Catatan',
+              'E. Evaluasi Administratif',
+            ],
+            kunci: 'B',
+            bahas: 'Tahap Mengaplikasi berfokus pada penerapan kontekstual konsep ke dalam praktik nyata.',
+          },
+          {
+            no: 3,
+            tanya: `Apabila dalam pelaksanaan ${topik} ditemukan hasil yang menyimpang dari standar mutu, tindakan penalaran kritis yang paling tepat adalah ....`,
+            opsi: [
+              'A. Menyembunyikan data penyimpangan agar terlihat sempurna',
+              'B. Menelusuri akar penyebab pada setiap tahapan prosedur dan melakukan perbaikan terukur',
+              'C. Menghentikan seluruh kegiatan tanpa analisis',
+              'D. Menyalahkan anggota kelompok lain',
+              'E. Mengulang pekerjaan tanpa mengevaluasi penyebab kesalahan',
+            ],
+            kunci: 'B',
+            bahas: 'Penalaran kritis menuntut penelusuran akar masalah berbasis bukti sebelum tindakan korektif.',
+          },
+          {
+            no: 4,
+            tanya: `Tujuan utama dilakukannya kegiatan refleksi dan umpan balik sejawat (peer-review) setelah praktik ${topik} adalah ....`,
+            opsi: [
+              'A. Membandingkan kelemahan antar kelompok secara negatif',
+              'B. Mengevaluasi proses belajar, memperkuat pemahaman bermakna, dan merancang perbaikan berkelanjutan',
+              'C. Mengurangi waktu belajar di kelas',
+              'D. Menggantikan seluruh penilaian sumatif',
+              'E. Menghindari penyusunan laporan tertulis',
+            ],
+            kunci: 'B',
+            bahas: 'Refleksi membangun kesadaran metakognitif peserta didik terhadap proses dan hasil belajarnya.',
+          },
+          {
+            no: 5,
+            tanya: `Penerapan ${topik} secara konsisten dan akuntabel mencerminkan perwujudan Dimensi Profil Lulusan terutama pada aspek ....`,
+            opsi: [
+              'A. Penalaran Kritis, Kemandirian, dan Kolaborasi',
+              'B. Ketergantungan penuh pada instruksi guru',
+              'C. Hafalan teks tanpa pemahaman konteks',
+              'D. Persaingan individual tanpa kerja sama',
+              'E. Pengabaian standar keselamatan',
+            ],
+            kunci: 'A',
+            bahas: 'Integrasi analisis masalah, tanggung jawab mandiri, dan kerja tim mencerminkan Profil Lulusan 2026.',
+          },
+        ],
+      };
+    }
+
     // =========================================================================
     // 2. ENGINE GENERATOR RPPM & MODUL AJAR STANDAR REGULASI NASIONAL 2026
-    //    (Permendikbudristek 16/2022, 12/2024 jo. KepKa BSKAP 046/H/KR/2025)
     // =========================================================================
     function buildStandardRPPM(params) {
       const {
@@ -68,21 +279,26 @@
         fase = 'E',
         kelasSemester = 'X / Ganjil',
         mapel = 'Dasar-Dasar Program Keahlian',
+        elemenCP = 'Pemahaman Konsep, Prosedur Kerja Standar & Pengelolaan Data',
         topik = 'Prosedur Keselamatan dan Kesehatan Kerja (K3) serta Pelayanan Prima',
         cp = 'Pada akhir fase ini, peserta didik mampu menerapkan prosedur kerja standar, komunikasi terapeutik, dan keselamatan kerja sesuai regulasi bidang keahlian.',
         kompetensiAwal = 'Peserta didik telah memahami konsep dasar etika profesi dan pengenalan lingkungan kerja di bidang keahlian terkait.',
         saranaPrasarana = 'LCD Proyektor, Laptop/Gawai, LKPD Terstruktur, Peralatan Praktik/Simulasi Laboratorium, Modul Ajar Digital, dan Standar Operasional Prosedur (SOP) Industri/Fasilitas Kesehatan.',
         jumlahPertemuan = 2,
-        alokasiWaktu = '4 x 45 Menit (180 Menit / Pertemuan)',
+        alokasiWaktu = '4 x 45 Menit (2 Pertemuan)',
         modelPedagogis = 'Problem-Based Learning (PBL)',
-        dimensiDipilih = ['penalaran_kritis', 'kolaborasi', 'komunikasi', 'kemandirian'],
+        dimensiDipilih = ['penalaran_kritis', 'kreativitas', 'kolaborasi', 'kemandirian', 'komunikasi'],
         prinsipDipilih = ['berkesadaran', 'bermakna', 'menggembirakan'],
         konteksLokal = 'Lingkungan praktik kerja dan fasilitas pelayanan kesehatan/industri di Kota Jambi',
+        customGlosarium = [],
+        customDaftarPustaka = [],
       } = params;
 
       const totalPertemuan = Math.max(1, Math.min(12, Number(jumlahPertemuan) || 2));
+      const waktu = computeTimeBreakdown(alokasiWaktu, totalPertemuan);
       const dimensiObj = GRADUATE_DIMENSIONS.filter((d) => dimensiDipilih.includes(d.id));
       const prinsipObj = DEEP_PRINCIPLES.filter((p) => prinsipDipilih.includes(p.id));
+      const dynamicLKPD = buildDynamicLKPDAndBankSoal(mapel, topik, konteksLokal, kompetensiAwal);
 
       // Pemetaan Tujuan Pembelajaran (TP) & Kriteria Ketercapaian (KKTP)
       const daftarTP = Array.from({ length: totalPertemuan }, (_, idx) => {
@@ -90,7 +306,7 @@
         if (ke === 1) {
           return {
             kode: `TP.${ke}`,
-            rumusan: `Melalui kajian kasus dan literasi digital (${prinsipObj.map((p) => p.label).join(', ')}), peserta didik mampu menganalisis konsep inti, regulasi, dan prosedur standar pada materi ${topik} dengan tepat.`,
+            rumusan: `Melalui kajian kasus dan literasi terstruktur (${prinsipObj.map((p) => p.label).join(', ')}), peserta didik mampu menganalisis konsep inti, regulasi, dan prosedur standar pada materi ${topik} dengan tepat.`,
             kktp: `Peserta didik mencapai ketuntasan apabila mampu mengidentifikasi minimal 80% prinsip utama dan langkah prosedural ${topik} pada instrumen asesmen formatif (predikat Baik).`,
           };
         }
@@ -98,41 +314,60 @@
           return {
             kode: `TP.${ke}`,
             rumusan: `Melalui praktik simulasi berbasis ${modelPedagogis} yang dikontekstualisasikan dengan ${konteksLokal}, peserta didik mampu mendemonstrasikan penerapan ${topik}, mengevaluasi kendala lapangan, serta menyusun laporan solusi secara kolaboratif.`,
-            kktp: `Peserta didik mencapai ketuntasan apabila mampu mendemonstrasikan praktik kerja sesuai SOP tanpa kesalahan kritis dan mempresentasikan refleksi hasil dengan skor rubrik minimal 78 (kategori Cakap/Baik).`,
+            kktp: `Peserta didik mencapai ketuntasan apabila mampu mendemonstrasikan praktik kerja sesuai SOP tanpa kesalahan kritis dan mempresentasikan refleksi hasil dengan skor rubrik minimal 75 (kategori Baik/Tuntas).`,
           };
         }
         return {
           kode: `TP.${ke}`,
           rumusan: `Melalui eksplorasi terstruktur dan diskusi kelompok, peserta didik mampu merancang alur penerapan serta memecahkan studi kasus operasional terkait ${topik} sesuai standar dunia kerja.`,
-          kktp: `Peserta didik mencapai ketuntasan apabila mampu menyusun rancangan penyelesaian studi kasus secara sistematis dan argumentatif (minimal kriteria Cukup Baik pada rubrik).`,
+          kktp: `Peserta didik mencapai ketuntasan apabila mampu menyusun rancangan penyelesaian studi kasus secara sistematis dan argumentatif (minimal kriteria Baik pada rubrik).`,
         };
       });
 
-      // Rincian Skenario Pembelajaran Mendalam (Memahami - Mengaplikasi - Merefleksi) per Pertemuan
+      // Rincian Pengalaman Belajar Mendalam per Pertemuan (Proporsi Waktu Otomatis)
       const rincianPertemuan = daftarTP.map((tp, idx) => {
         const ke = idx + 1;
         return {
           pertemuanKe: ke,
+          durasiTotal: `${waktu.perPertemuan} Menit`,
           tpKode: tp.kode,
           tpRumusan: tp.rumusan,
+          pendahuluanDurasi: `${waktu.awal} Menit`,
           pendahuluan: [
-            'Guru membuka pembelajaran dengan salam, doa bersama, pengecekan kehadiran, serta kesiapan fisik dan psikologis peserta didik (Berkesadaran / Mindful).',
-            `Apersepsi Kontekstual: Guru mengaitkan pengalaman awal peserta didik dengan fenomena nyata di ${konteksLokal} terkait ${topik}.`,
-            `Asesmen Awal (Diagnostik Singkat): Guru memberikan 2 pertanyaan pemantik lisan/digital untuk memetakan kesiapan belajar awal peserta didik dan menyampaikan tujuan pembelajaran (${tp.kode}) serta alur penilaian.`,
+            `Orientasi & Kesiapan Diri [Berkesadaran]: Guru membuka pembelajaran dengan salam, doa, pengecekan kehadiran, dan latihan fokus singkat (mindful check-in) untuk memastikan kesiapan mental peserta didik.`,
+            `Apersepsi Kontekstual [Bermakna]: Guru menampilkan studi kasus nyata di ${konteksLokal} terkait ${topik} dan mengajukan pertanyaan pemantik untuk menggali pengetahuan awal (${kompetensiAwal}).`,
+            `Penyampaian Tujuan & Asesmen Awal [Menggembirakan]: Guru menyampaikan tujuan pembelajaran (${tp.kode}), alur aktivitas LKPD, serta memetakan kesiapan kelompok diferensiasi.`,
           ],
+          intiDurasi: `${waktu.inti} Menit`,
           inti: {
-            tahap1_memahami: `Tahap 1 — Memahami (Berkesadaran & Bermakna): Peserta didik mengamati studi kasus / video demonstrasi terkait ${topik}. Menggunakan sintaks awal ${modelPedagogis}, peserta didik mengidentifikasi masalah kunci, membaca bahan ajar, dan mendiskusikan konsep dasar dalam kelompok heterogen.`,
-            tahap2_mengaplikasi: `Tahap 2 — Mengaplikasi (Bermakna & Menggembirakan): Peserta didik mengerjakan LKPD berbasis proyek/kasus nyata (${konteksLokal}), melakukan simulasi/praktik prosedural ${topik}, dan memverifikasi hasilnya bersama guru sebagai fasilitator.`,
-            tahap3_merefleksi: `Tahap 3 — Merefleksi (Berkesadaran): Setiap kelompok mempresentasikan temuan/hasil praktik, menerima umpan balik konstruktif dari teman sejawat dan guru, lalu menuliskan jurnal refleksi mengenai kebermanfaatan materi dan bagian yang masih perlu diperbaiki.`,
-            diferensiasi: `Diferensiasi Pembelajaran (Standar Proses): (1) Konten: Menyediakan bahan bacaan bergambar/video tutorial bagi kelompok yang membutuhkan penguatan dasar serta studi kasus lanjutan bagi kelompok mahir; (2) Proses: Pendampingan intensif bertahap (scaffolding) saat praktik; (3) Produk: Kebebasan menyajikan hasil kerja dalam bentuk laporan tertulis, infografis alur SOP, atau video simulasi singkat.`,
+            tahap1_memahami: `Tahap 1 — Memahami / Understanding (${waktu.memahami} Menit) [Berkesadaran & Bermakna]: Peserta didik mengamati demonstrasi/studi kasus inti ${topik}. Menggunakan sintaks awal ${modelPedagogis}, peserta didik mengidentifikasi elemen kunci, membaca bahan ajar, dan mendiskusikan struktur prosedural dalam kelompok heterogen.`,
+            tahap2_mengaplikasi: `Tahap 2 — Mengaplikasi / Applying (${waktu.mengaplikasi} Menit) [Bermakna & Menggembirakan]: Peserta didik mengerjakan LKPD berbasis kasus riil (${konteksLokal}), mempraktikkan alur kerja ${topik}, menguji ketepatan hasil, serta melakukan pelacakan kesalahan (debugging/evaluasi mutu) bersama fasilitator.`,
+            tahap3_merefleksi: `Tahap 3 — Merefleksi / Reflecting (${waktu.merefleksi} Menit) [Berkesadaran & Menggembirakan]: Perwakilan kelompok mempresentasikan hasil kerja, menerima umpan balik konstruktif dari teman sejawat (peer-review), dan merumuskan generalisasi pola penyelesaian masalah.`,
+            diferensiasi: `Diferensiasi Pembelajaran (Standar Proses): (1) Konten: Panduan visual bertahap bagi kelompok awal, studi kasus standar bagi kelompok reguler, serta tantangan eksplorasi lanjutan bagi kelompok mahir; (2) Proses: Pendampingan terfokus (scaffolding) saat praktik; (3) Produk: Kebebasan menyajikan laporan tertulis, infografis alur kerja, atau simulasi digital.`,
           },
+          penutupDurasi: `${waktu.penutup} Menit`,
           penutup: [
-            `Guru bersama peserta didik menyimpulkan poin-poin esensial pembelajaran pertemuan ke-${ke} mengenai ${topik}.`,
-            'Pelaksanaan asesmen formatif singkat (kuis refleksi / ceklis observasi keterampilan) dan penyampaian rencana tindak lanjut pertemuan berikutnya.',
-            'Doa penutup dan salam.',
+            `Penguatan Konsep: Guru bersama peserta didik menyimpulkan poin-poin esensial pembelajaran pertemuan ke-${ke} mengenai ${topik}.`,
+            `Refleksi Diri Peserta Didik [Berkesadaran]: Peserta didik menuliskan jurnal singkat mengenai hal baru yang dipahami dan kendala yang berhasil diatasi.`,
+            `Tindak Lanjut [Menggembirakan]: Guru memberikan apresiasi capaian kelompok dan menyampaikan agenda pembelajaran berikutnya.`,
           ],
         };
       });
+
+      const defaultGlosarium = [
+        { istilah: 'Pembelajaran Mendalam (Deep Learning)', arti: 'Pendekatan pembelajaran berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful) melalui siklus pengalaman memahami, mengaplikasi, dan merefleksi.' },
+        { istilah: 'KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)', arti: 'Serangkaian kriteria atau indikator deskriptif/interval yang menunjukkan sejauh mana peserta didik telah mencapai kompetensi pada tujuan pembelajaran.' },
+        { istilah: 'Diferensiasi Pembelajaran', arti: 'Penyesuaian strategi konten, proses, produk, dan lingkungan belajar untuk memenuhi keragaman kesiapan, minat, dan profil belajar peserta didik.' },
+        { istilah: 'Asesmen Formatif & Sumatif', arti: 'Penilaian selama proses belajar untuk perbaikan (assessment for/as learning) dan penilaian akhir lingkup materi untuk mengukur ketercapaian tujuan (assessment of learning).' },
+      ];
+
+      const defaultPustaka = [
+        'Undang-Undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional.',
+        'Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas PP No. 57 Tahun 2021 tentang Standar Nasional Pendidikan.',
+        'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi. (2022). Permendikbudristek Nomor 16 Tahun 2022 tentang Standar Proses & Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan.',
+        'Kementerian Pendidikan Dasar dan Menengah RI. (2024–2026). Permendikbudristek Nomor 12 Tahun 2024 jo. KepKa BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran & Kebijakan Pembelajaran Mendalam.',
+        `Tim MGMP ${mapel}. (2026). Modul Ajar, LKPD, dan Panduan Praktik ${topik}. ${sekolah}.`,
+      ];
 
       return {
         identitas: {
@@ -140,71 +375,124 @@
           tahunAjaran,
           mataPelajaran: mapel,
           konsentrasiKeahlian,
+          elemenCP,
           faseKelasSemester: `Fase ${fase} / Kelas ${kelasSemester}`,
           materiPokok: topik,
           alokasiWaktu,
-          jumlahPertemuan: `${totalPertemuan} Pertemuan`,
+          jumlahPertemuan: `${totalPertemuan} Pertemuan (${waktu.perPertemuan} Menit/Pertemuan)`,
           namaPenyusun: namaGuru,
           nipPenyusun: nipGuru,
           kepalaSekolah,
         },
-        komponenInti: {
+        landasanRegulasi: [
+          'Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Pasal 35 & Pasal 36 tentang Standar Nasional dan Pengembangan Kurikulum).',
+          'Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas PP No. 57 Tahun 2021 tentang Standar Nasional Pendidikan (Standar Proses & Standar Penilaian).',
+          'Permendikbudristek Nomor 16 Tahun 2022 tentang Standar Proses pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah.',
+          'Permendikbudristek Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan (Asesmen Formatif dan Asesmen Sumatif).',
+          'Permendikbudristek Nomor 12 Tahun 2024 jo. KepKa BSKAP No. 046/H/KR/2025 serta Kebijakan Penguatan Pembelajaran Mendalam (Deep Learning) Kemendikdasmen Tahun 2026.',
+        ],
+        kesiapanBelajar: {
+          pengetahuanAwal: kompetensiAwal,
+          minatGayaBelajar: `Peserta didik ${fase === 'E' ? 'kelas X (Fase E)' : 'kelas XI–XII (Fase F)'} memiliki ketertarikan tinggi pada simulasi studi kasus nyata di ${konteksLokal} dengan pendekatan praktik langsung (kinestetik-visual) dan kolaborasi digital.`,
+          kebutuhanDiferensiasi: `Kelompok awal (perlu bimbingan) didampingi panduan visual langkah demi langkah; kelompok reguler mengerjakan studi kasus operasional standar; kelompok mahir diberikan tantangan analisis pemecahan masalah kompleks dan tutor sebaya.`,
+          karakteristikMateri: `Mencakup pengetahuan konseptual, prosedural, dan metakognitif pada topik ${topik} yang terintegrasi dengan ketelitian kerja, tanggung jawab etis, serta kesiapan menghadapi tantangan dunia kerja di ${konteksLokal}.`,
+        },
+        desainPembelajaran: {
           capaianPembelajaran: cp,
-          kompetensiAwal,
           dimensiProfilLulusan: dimensiObj,
           prinsipPembelajaran: prinsipObj,
           modelPedagogis,
           saranaPrasarana,
-          pemahamanBermakna: `Penguasaan ${topik} secara mendalam membekali peserta didik dengan ketelitian prosedural, tanggung jawab etis, dan kesiapan kerja profesional menghadapi tantangan nyata di ${konteksLokal}.`,
+          lintasDisiplin: `• Literasi & Numerasi: Analisis data, ketepatan urutan logika, dan interpretasi informasi prosedural.\n• Kewirausahaan / Dunia Kerja: Efisiensi operasional, pengendalian mutu layanan/produk, dan keselamatan kerja.\n• Teknologi Digital: Pemanfaatan perangkat lunak produktivitas dan simulasi digital dalam ${mapel}.`,
+          kemitraanPembelajaran: `Kolaborasi teman sebaya (peer-tutoring & peer-review) dalam kelompok kecil beranggotakan 3–4 siswa serta sinkronisasi konteks praktik bersama dunia usaha/industri (DUDI) di ${konteksLokal}.`,
+          lingkunganPembelajaran: `Ruang fisik (Laboratorium / Bengkel Praktik / Kelas kolaboratif) dan ruang virtual (Perangkat lunak simulasi, bahan ajar digital, dan instrumen evaluasi berbasis literasi-numerasi).`,
+          pemahamanBermakna: `Penguasaan ${topik} secara mendalam membekali peserta didik dengan ketelitian prosedural, daya nalar kritis, dan akuntabilitas kerja profesional di ${konteksLokal}.`,
           pertanyaanPemantik: [
-            `Mengapa penerapan prosedur yang tepat dalam ${topik} sangat menentukan keselamatan dan kualitas layanan di dunia kerja?`,
-            `Apa dampak nyata yang terjadi di ${konteksLokal} apabila standar operasional pada ${topik} diabaikan?`,
-            `Bagaimana strategi kolaboratif yang dapat Anda rancang agar pelaksanaan ${topik} berjalan efektif dan minim kesalahan?`,
+            `Mengapa ketepatan prosedur dalam ${topik} sangat menentukan kualitas hasil dan keselamatan kerja di ${konteksLokal}?`,
+            `Apa dampak nyata yang muncul apabila standar operasional pada ${topik} diabaikan?`,
+            `Bagaimana strategi kolaboratif yang paling efektif untuk memastikan pelaksanaan ${topik} berjalan akurat?`,
           ],
           daftarTP,
-          rincianPertemuan,
         },
-        asesmen: {
-          diagnostik: `Asesmen Awal (Diagnostik Kognitif & Non-Kognitif): Dilakukan di awal pertemuan ke-1 melalui kuesioner kesiapan belajar dan 3 soal pemantik konsep prasyarat (${kompetensiAwal}) untuk memetakan kelompok pendampingan.`,
-          formatif: `Asesmen Formatif (Proses): Observasi sikap kolaborasi & bernalar kritis selama diskusi kelompok, penilaian kinerja pengerjaan LKPD, serta umpan balik langsung saat simulasi praktik.`,
-          sumatif: `Asesmen Sumatif (Lingkup Materi): Tes tertulis studi kasus (analisis pemecahan masalah) dan uji unjuk kerja/praktik terstandar pada akhir pertemuan ke-${totalPertemuan} mengacu pada KKTP.`,
-          rubrik: [
-            {
-              aspek: 'Pemahaman Konsep & Penalaran Kritis',
-              sangatBaik: 'Mampu menganalisis seluruh konsep, regulasi, dan akar masalah secara mendalam disertai bukti/argumen logis (Skor 90–100).',
-              baik: 'Mampu menjelaskan sebagian besar konsep dan menganalisis masalah dengan tepat sesuai prosedur (Skor 78–89).',
-              cukup: 'Mampu memahami konsep dasar namun masih memerlukan bimbingan dalam analisis kasus (Skor 65–77).',
-              perluBimbingan: 'Belum mampu mengidentifikasi konsep dasar dan langkah prosedural secara mandiri (Skor < 65).',
-            },
-            {
-              aspek: 'Keterampilan Praktik / Aplikasi SOP',
-              sangatBaik: 'Melaksanakan seluruh tahapan praktik sesuai SOP dengan presisi tinggi, mandiri, dan memperhatikan K3 (Skor 90–100).',
-              baik: 'Melaksanakan tahapan praktik sesuai SOP dengan sedikit koreksi minor (Skor 78–89).',
-              cukup: 'Melaksanakan praktik dengan urutan kurang runtut dan masih perlu arahan fasilitator (Skor 65–77).',
-              perluBimbingan: 'Belum mampu menjalankan prosedur praktik dasar dengan aman dan benar (Skor < 65).',
-            },
-            {
-              aspek: 'Kolaborasi & Komunikasi Reflektif',
-              sangatBaik: 'Aktif memimpin/berkontribusi positif dalam tim serta mempresentasikan hasil secara sistematis dan persuasif (Skor 90–100).',
-              baik: 'Bekerja sama dengan baik dalam kelompok dan mampu menyampaikan gagasan dengan jelas (Skor 78–89).',
-              cukup: 'Berpartisipasi terbatas dalam diskusi kelompok dan penyampaian ide masih singkat (Skor 65–77).',
-              perluBimbingan: 'Pasif dalam kerja kelompok dan kesulitan mengomunikasikan hasil kerja (Skor < 65).',
-            },
-          ],
-          remedialPengayaan: {
-            remedial: `Peserta didik yang belum mencapai KKTP diberikan bimbingan klinik/tutor sebaya pada indikator yang belum tuntas, dilanjutkan latihan terbimbing dan asesmen ulang terfokus.`,
-            pengayaan: `Peserta didik yang telah melampaui KKTP diberikan tantangan proyek eksplorasi kasus lanjutan di ${konteksLokal} serta berperan sebagai mentor sebaya dalam kelompok praktik.`,
+        rincianPertemuan,
+        refleksiGuru: [
+          {
+            pertanyaan: '1. Apakah seluruh sintaks Pembelajaran Mendalam (Memahami, Mengaplikasi, Merefleksi) terlaksana sesuai alokasi waktu?',
+            catatan: 'Terlaksana / Perlu penyesuaian alokasi pada tahap praktik lapangan (diisi pasca-pembelajaran).',
           },
-        },
-        lampiran: {
-          lkpd: `LKPD Terstruktur "${topik}": (1) Identitas Kelompok & Tujuan; (2) Stimulasi Masalah Nyata di ${konteksLokal}; (3) Lembar Kerja Analisis Prosedur & Langkah Praktik; (4) Tabel Pengamatan & Verifikasi Hasil; (5) Pertanyaan Refleksi Diri.`,
-          bahanBacaan: `Modul Ajar & Handout Guru/Siswa Mata Pelajaran ${mapel} — Topik ${topik}, Standar Operasional Prosedur (SOP) Terkait, serta Referensi Regulasi Kurikulum Nasional (KepKa BSKAP No. 046/H/KR/2025).`,
-          glosarium: `Pembelajaran Mendalam (Deep Learning): Pendekatan pembelajaran berkesadaran, bermakna, dan menggembirakan melalui pengalaman memahami, mengaplikasi, dan merefleksi. | KKTP: Kriteria Ketercapaian Tujuan Pembelajaran sebagai tolok ukur ketuntasan kompetensi peserta didik.`,
-          daftarPustaka: [
-            'Kementerian Pendidikan Dasar dan Menengah RI. (2025). Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah.',
-            'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi. (2022). Permendikbudristek Nomor 16 Tahun 2022 tentang Standar Proses pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah.',
-            `Tim MGMP ${mapel}. (2026). Bahan Ajar dan Panduan Praktik ${topik}. ${sekolah}.`,
+          {
+            pertanyaan: '2. Berapa persentase peserta didik yang mencapai kategori Baik/Sangat Baik pada KKTP, dan kendala apa yang paling dominan?',
+            catatan: 'Target minimal ≥ 80% peserta didik tuntas KKTP; peserta didik yang belum tuntas segera mengikuti klinik remedial.',
+          },
+          {
+            pertanyaan: '3. Perbaikan strategi apa yang akan diterapkan pada pertemuan berikutnya?',
+            catatan: 'Penguatan media simulasi visual dan optimalisasi peran tutor sebaya pada kelompok praktik.',
+          },
+        ],
+        asesmen: {
+          jenisAsesmen: [
+            {
+              jenis: '1. Asesmen Awal (Assessment for Learning)',
+              teknik: `Pertanyaan pemantik lisan & kuis diagnostik singkat mengenai prasyarat (${kompetensiAwal}).`,
+              tujuan: 'Memetakan kesiapan awal peserta didik untuk pembagian kelompok diferensiasi.',
+              perangkat: 'Daftar cek kesiapan belajar & catatan observasi guru.',
+            },
+            {
+              jenis: '2. Asesmen Proses (Assessment as Learning)',
+              teknik: `Praktik LKPD (${dynamicLKPD.judulLKPD}) serta observasi diskusi dan peer-review.`,
+              tujuan: 'Mengukur ketelitian prosedural, penalaran kritis, dan kolaborasi tim selama pembelajaran.',
+              perangkat: 'Rubrik penilaian LKPD (Skor Maks. 100) & lembar observasi sikap.',
+            },
+            {
+              jenis: '3. Asesmen Akhir (Assessment of Learning)',
+              teknik: `Tes evaluasi berbasis stimulus kontekstual (PG & Uraian Kasus) serta uji unjuk kerja pada pertemuan ke-${totalPertemuan}.`,
+              tujuan: `Mengukur ketercapaian penuh TP.1 s.d. TP.${totalPertemuan} sesuai KKTP.`,
+              perangkat: 'Kisi-kisi instrumen, kunci jawaban tervalidasi, dan pedoman penskoran.',
+            },
           ],
+          kktpInterval: [
+            {
+              interval: '0 – 64',
+              predikat: 'Perlu Bimbingan',
+              deskripsi: `Belum konsisten memahami konsep dasar serta masih keliru menjalankan urutan prosedur ${topik}.`,
+              tindakLanjut: 'Pendampingan khusus (klinik belajar) dengan panduan visual langkah demi langkah dan latihan terbimbing.',
+            },
+            {
+              interval: '65 – 74',
+              predikat: 'Cukup',
+              deskripsi: `Mampu mengidentifikasi prinsip dasar ${topik}, namun masih memerlukan arahan dalam menganalisis studi kasus.`,
+              tindakLanjut: 'Latihan terstruktur pemecahan masalah bertahap dan pendampingan tutor sebaya.',
+            },
+            {
+              interval: '75 – 89',
+              predikat: 'Baik (Tuntas)',
+              deskripsi: `Mampu menganalisis konsep dan mendemonstrasikan prosedur ${topik} secara tepat sesuai standar operasional.`,
+              tindakLanjut: 'Melanjutkan ke capaian pembelajaran berikutnya dengan penguatan refleksi mandiri.',
+            },
+            {
+              interval: '90 – 100',
+              predikat: 'Sangat Baik (Tuntas)',
+              deskripsi: `Menguasai seluruh konsep, prosedur kompleks, deteksi kesalahan, serta mampu mengevaluasi solusi secara kritis.`,
+              tindakLanjut: 'Pengayaan eksplorasi studi kasus lanjutan di dunia kerja dan berperan sebagai mentor sebaya.',
+            },
+          ],
+        },
+        lampiran1LKPD: dynamicLKPD,
+        lampiran2KisiKunci: {
+          kisiKisi: daftarTP.map((tp, i) => ({
+            no: i + 1,
+            tp: tp.rumusan,
+            materi: topik,
+            indikator: `Peserta didik dapat menganalisis dan menerapkan ${topik} pada studi kasus (${tp.kode}).`,
+            level: i === 0 ? 'C2–C3' : 'C3–C4',
+            sebaran: i === 0 ? 'Isian 1–3, PG No. 1–2' : 'Isian 4–5, PG No. 3–5',
+          })),
+          kunciIsian: dynamicLKPD.aktivitas1,
+          kunciPG: dynamicLKPD.aktivitas2PG,
+        },
+        lampiran3GlosariumPustaka: {
+          glosarium: [...defaultGlosarium, ...customGlosarium],
+          daftarPustaka: [...defaultPustaka, ...customDaftarPustaka],
         },
       };
     }
@@ -215,7 +503,7 @@
     function App() {
       // State Autentikasi & Akun
       const [currentUser, setCurrentUser] = useState(null);
-      const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+      const [authMode, setAuthMode] = useState('login');
       const [loginUsername, setLoginUsername] = useState('');
       const [loginPassword, setLoginPassword] = useState('');
       const [loginError, setLoginError] = useState('');
@@ -234,7 +522,7 @@
 
       // State Global & Database Sync
       const [gasUrl, setGasUrl] = useState(() => localStorage.getItem('ag_gas_url') || '');
-      const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'error'
+      const [syncStatus, setSyncStatus] = useState('idle');
       const [teachers, setTeachers] = useState(() => {
         try {
           return JSON.parse(localStorage.getItem('ag_teachers') || '[]');
@@ -268,23 +556,26 @@
 
       // State Input Generator RPPM (Dapat Diedit Langsung)
       const [rppmInput, setRppmInput] = useState({
-        mapel: 'Dasar-Dasar Program Keahlian',
-        konsentrasiKeahlian: 'Layanan Kesehatan / Teknologi Laboratorium Medik',
+        mapel: 'Koding dan Kecerdasan Artifisial (KKA)',
+        konsentrasiKeahlian: 'Semua Konsentrasi Keahlian / Umum',
+        elemenCP: 'Berpikir Komputasional & Pengelolaan Data',
         fase: 'E',
-        kelasSemester: 'X / Ganjil',
-        topik: 'Prosedur Keselamatan dan Kesehatan Kerja (K3) serta Pelayanan Prima',
-        cp: 'Pada akhir fase ini, peserta didik mampu menerapkan prosedur kerja standar, komunikasi terapeutik, dan keselamatan kerja sesuai regulasi bidang keahlian.',
-        kompetensiAwal: 'Peserta didik telah memahami konsep dasar etika profesi dan pengenalan lingkungan kerja.',
-        saranaPrasarana: 'LCD Proyektor, Laptop/Gawai, LKPD Terstruktur, Peralatan Praktik/Simulasi Laboratorium, Modul Ajar Digital, SOP Industri.',
+        kelasSemester: 'X / Ganjil (1)',
+        topik: 'Pengenalan Cell, Rumus Manual & Fungsi Agregat',
+        cp: 'Pada akhir Fase E, peserta didik mampu menerapkan praktik baik konsep pemrograman prosedural dan pengelolaan data dalam perangkat lunak komputasi, memahami struktur pengalamatan data, serta memecahkan persoalan sehari-hari menggunakan pendekatan berpikir komputasional sebagai fondasi pengembangan sistem Kecerdasan Artifisial.',
+        kompetensiAwal: 'Peserta didik telah mengenal antarmuka dasar komputer/gawai serta operasi hitung aritmatika dasar (+, -, ×, ÷), namun belum memahami pengalamatan sel dinamis (cell referencing).',
+        saranaPrasarana: 'Laboratorium Komputer / Laptop, LCD Proyektor, Perangkat Lunak Pengolah Angka (Excel / Google Sheets), LKPD Terstruktur, dan Instrumen Evaluasi TKA.',
         jumlahPertemuan: 2,
-        alokasiWaktu: '4 x 45 Menit (180 Menit / Pertemuan)',
+        alokasiWaktu: '4 x 45 Menit (2 Pertemuan)',
         modelPedagogis: 'Problem-Based Learning (PBL)',
-        dimensiDipilih: ['penalaran_kritis', 'kolaborasi', 'komunikasi', 'kemandirian'],
+        dimensiDipilih: ['penalaran_kritis', 'kreativitas', 'kolaborasi', 'kemandirian', 'komunikasi'],
         prinsipDipilih: ['berkesadaran', 'bermakna', 'menggembirakan'],
-        konteksLokal: 'Lingkungan praktik kerja dan fasilitas pelayanan kesehatan/industri di Kota Jambi',
+        konteksLokal: 'Simulasi transaksi kasir kantin sekolah, manajemen stok toko, dan data sensor IoT kebun sekolah',
+        customGlosarium: [],
+        customDaftarPustaka: [],
       });
       const [generatedRPPM, setGeneratedRPPM] = useState(null);
-      const [rppmUpdatedBanner, setRppmUpdatedBanner] = useState(false);
+      const [rppmUpdatedBanner, setRppmUpdatedBanner] = useState('');
 
       // State Agenda Guru (4 Format Resmi + Kelas + Data Siswa)
       const [agendaSubTab, setAgendaSubTab] = useState('buku_agenda');
@@ -343,7 +634,6 @@
         tidakMasuk: '0',
       });
 
-      // Absensi & Nilai per siswa
       const [attendanceMap, setAttendanceMap] = useState(() => {
         try {
           return JSON.parse(localStorage.getItem('ag_attendance_map') || '{}');
@@ -565,117 +855,236 @@
           tahunAjaran: schoolSettings.tahunAjaran,
         });
         setGeneratedRPPM(compiled);
-        setRppmUpdatedBanner(true);
-        setTimeout(() => setRppmUpdatedBanner(false), 3500);
+        setRppmUpdatedBanner('✅ Naskah lengkap RPPM & Modul Ajar (Bagian I–IV + Lampiran 1–3) berhasil disusun ulang!');
+        setTimeout(() => setRppmUpdatedBanner(''), 4000);
         syncToSpreadsheet({
           lastGeneratedRPPM: compiled.identitas,
         });
       };
 
-      // Handler Ekspor Word (.DOC) RPPM Standar Regulasi
+      // Handler Kirim Pertemuan RPPM Langsung ke Buku Agenda Guru
+      const handleSendRPPMToAgenda = () => {
+        if (!generatedRPPM) return;
+        const newAgendaEntries = generatedRPPM.rincianPertemuan.map((p, idx) => ({
+          id: `${Date.now()}_${idx}`,
+          hariTgl: `Pertemuan Ke-${p.pertemuanKe} (Jadwal Menyusul)`,
+          kelas: selectedAgendaClass,
+          jamKe: `${idx * 2 + 1} - ${idx * 2 + 2}`,
+          materi: `${generatedRPPM.identitas.materiPokok} (${p.tpKode})`,
+          prAda: true,
+          prKet: `LKPD Pertemuan ${p.pertemuanKe}`,
+        }));
+        const updatedAgenda = [...bukuAgendaRows, ...newAgendaEntries];
+        setBukuAgendaRows(updatedAgenda);
+        syncToSpreadsheet({ bukuAgendaRows: updatedAgenda });
+        setRppmUpdatedBanner(`📥 ${newAgendaEntries.length} jadwal pertemuan berhasil dikirim otomatis ke Buku Agenda kelas ${selectedAgendaClass}!`);
+        setTimeout(() => setRppmUpdatedBanner(''), 4500);
+      };
+
+      // Handler Ekspor Word (.DOC) RPPM Lengkap (Identitas, Bagian I-IV, Refleksi Guru, Lampiran 1-3)
       const handleExportRPPMWord = () => {
         if (!generatedRPPM) return;
-        const { identitas, komponenInti, asesmen, lampiran } = generatedRPPM;
+        const {
+          identitas,
+          landasanRegulasi,
+          kesiapanBelajar,
+          desainPembelajaran,
+          rincianPertemuan,
+          refleksiGuru,
+          asesmen,
+          lampiran1LKPD,
+          lampiran2KisiKunci,
+          lampiran3GlosariumPustaka,
+        } = generatedRPPM;
+
         const htmlContent = `
           <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-          <head><meta charset='utf-8'><title>RPPM & Modul Ajar</title>
+          <head><meta charset='utf-8'><title>Modul Ajar RPPM</title>
           <style>
             body { font-family: 'Times New Roman', serif; font-size: 11pt; line-height: 1.4; }
-            h2, h3 { text-align: center; margin: 4px 0; }
-            table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 12px; }
+            h2, h3 { text-align: center; margin: 3px 0; }
+            h4 { background-color: #e2e8f0; padding: 5px 8px; border-left: 4px solid #1e3a8a; margin-top: 14px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 12px; }
             th, td { border: 1px solid #000; padding: 6px; vertical-align: top; text-align: left; }
             th { background-color: #f1f5f9; }
           </style>
           </head>
           <body>
-            <h2>RENCANA PELAKSANAAN PEMBELAJARAN MENDALAM (RPPM) / MODUL AJAR</h2>
-            <h3>${identitas.satuanPendidikan}</h3>
-            <h3>TAHUN AJARAN ${identitas.tahunAjaran}</h3>
+            <h3>KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH</h3>
+            <h2>MODUL AJAR / RENCANA PELAKSANAAN PEMBELAJARAN MENDALAM (RPPM)</h2>
+            <p style="text-align:center; font-style:italic; margin:2px 0;">Berbasis Pendekatan Deep Learning (Berkesadaran, Bermakna, Menggembirakan)</p>
+            <p style="text-align:center; font-size:10pt; margin:2px 0;">Selaras Permendikbudristek No. 12 Tahun 2024 jo. KepKa BSKAP No. 046/H/KR/2025 & Kebijakan Kurikulum Nasional 2026</p>
             <hr/>
-            <h4>A. IDENTITAS MODUL AJAR & KOMPETENSI AWAL</h4>
+
+            <h4>LANDASAN REGULASI & STANDAR PENYUSUNAN PERANGKAT AJAR</h4>
+            <ol>${landasanRegulasi.map((r) => `<li>${r}</li>`).join('')}</ol>
+
+            <h4>BAGIAN I. IDENTITAS MODUL AJAR & IDENTIFIKASI KESIAPAN BELAJAR</h4>
             <table>
-              <tr><th width="30%">Satuan Pendidikan</th><td>${identitas.satuanPendidikan}</td></tr>
-              <tr><th>Konsentrasi Keahlian</th><td>${identitas.konsentrasiKeahlian}</td></tr>
-              <tr><th>Mata Pelajaran</th><td>${identitas.mataPelajaran}</td></tr>
-              <tr><th>Fase / Kelas / Semester</th><td>${identitas.faseKelasSemester}</td></tr>
-              <tr><th>Materi Pokok / Topik</th><td>${identitas.materiPokok}</td></tr>
-              <tr><th>Alokasi Waktu & Pertemuan</th><td>${identitas.alokasiWaktu} (${identitas.jumlahPertemuan})</td></tr>
-              <tr><th>Nama Penyusun / NIP</th><td>${identitas.namaPenyusun} / NIP. ${identitas.nipPenyusun}</td></tr>
-              <tr><th>Kompetensi Awal (Prasyarat)</th><td>${komponenInti.kompetensiAwal}</td></tr>
-              <tr><th>8 Dimensi Profil Lulusan</th><td>${komponenInti.dimensiProfilLulusan.map((d) => d.label).join(', ')}</td></tr>
-              <tr><th>Prinsip Pembelajaran Mendalam</th><td>${komponenInti.prinsipPembelajaran.map((p) => p.label).join(', ')}</td></tr>
-              <tr><th>Model Pedagogis</th><td>${komponenInti.modelPedagogis}</td></tr>
-              <tr><th>Sarana & Prasarana</th><td>${komponenInti.saranaPrasarana}</td></tr>
+              <tr><th width="22%">Satuan Pendidikan</th><td width="28%">${identitas.satuanPendidikan}</td><th width="22%">Mata Pelajaran</th><td width="28%">${identitas.mataPelajaran}</td></tr>
+              <tr><th>Nama Penyusun</th><td>${identitas.namaPenyusun} (NIP. ${identitas.nipPenyusun})</td><th>Fase / Kelas / Smt</th><td>${identitas.faseKelasSemester}</td></tr>
+              <tr><th>Tahun Ajaran</th><td>${identitas.tahunAjaran}</td><th>Alokasi Waktu</th><td>${identitas.alokasiWaktu}</td></tr>
+              <tr><th>Elemen CP</th><td>${identitas.elemenCP}</td><th>Materi Pokok</th><td><b>${identitas.materiPokok}</b></td></tr>
+              <tr><th>Konsentrasi Keahlian</th><td colspan="3">${identitas.konsentrasiKeahlian}</td></tr>
             </table>
 
-            <h4>B. KOMPONEN INTI & ALUR TUJUAN PEMBELAJARAN (ATP / KKTP)</h4>
-            <table>
-              <tr><th width="30%">Capaian Pembelajaran (CP)</th><td>${komponenInti.capaianPembelajaran}</td></tr>
-              <tr><th>Pemahaman Bermakna</th><td>${komponenInti.pemahamanBermakna}</td></tr>
-              <tr><th>Pertanyaan Pemantik</th><td><ol>${komponenInti.pertanyaanPemantik.map((q) => `<li>${q}</li>`).join('')}</ol></td></tr>
-            </table>
+            <p><b>1. Identifikasi Kesiapan Peserta Didik (Diagnostik Awal)</b></p>
+            <ul>
+              <li><b>Pengetahuan Awal:</b> ${kesiapanBelajar.pengetahuanAwal}</li>
+              <li><b>Minat & Gaya Belajar:</b> ${kesiapanBelajar.minatGayaBelajar}</li>
+              <li><b>Kebutuhan Diferensiasi Belajar:</b> ${kesiapanBelajar.kebutuhanDiferensiasi}</li>
+            </ul>
+            <p><b>2. Karakteristik Materi Pelajaran:</b> ${kesiapanBelajar.karakteristikMateri}</p>
 
+            <p><b>3. Dimensi Profil Lulusan (8 Dimensi Standar Kurikulum Nasional 2026)</b></p>
             <table>
-              <tr><th width="12%">Kode TP</th><th width="48%">Rumusan Tujuan Pembelajaran (TP)</th><th width="40%">Kriteria Ketercapaian (KKTP)</th></tr>
-              ${komponenInti.daftarTP
-                .map((tp) => `<tr><td><b>${tp.kode}</b></td><td>${tp.rumusan}</td><td>${tp.kktp}</td></tr>`)
+              <tr><th width="30%">Dimensi Profil Lulusan Terpilih</th><th>Implementasi Konkret dalam Pembelajaran</th></tr>
+              ${desainPembelajaran.dimensiProfilLulusan
+                .map((d) => `<tr><td><b>☑ ${d.label}</b></td><td>${d.desc}</td></tr>`)
                 .join('')}
             </table>
 
-            <h4>C. SKENARIO PENGALAMAN BELAJAR MENDALAM</h4>
-            ${komponenInti.rincianPertemuan
+            <h4>BAGIAN II. DESAIN PEMBELAJARAN MENDALAM</h4>
+            <table>
+              <tr><th width="28%">Capaian Pembelajaran (CP)</th><td>${desainPembelajaran.capaianPembelajaran}</td></tr>
+              <tr><th>Tujuan Pembelajaran (TP)</th><td><ol>${desainPembelajaran.daftarTP
+                .map((tp) => `<li><b>[${tp.kode}]</b> ${tp.rumusan}</li>`)
+                .join('')}</ol></td></tr>
+              <tr><th>Pemahaman Bermakna</th><td>${desainPembelajaran.pemahamanBermakna}</td></tr>
+              <tr><th>Pertanyaan Pemantik</th><td><ul>${desainPembelajaran.pertanyaanPemantik
+                .map((q) => `<li>${q}</li>`)
+                .join('')}</ul></td></tr>
+              <tr><th>Lintas Disiplin Ilmu</th><td>${desainPembelajaran.lintasDisiplin.replace(/\n/g, '<br/>')}</td></tr>
+              <tr><th>Praktik Pedagogis</th><td><b>Model:</b> ${desainPembelajaran.modelPedagogis}<br/><b>Prinsip:</b> ${desainPembelajaran.prinsipPembelajaran
+                .map((p) => p.label)
+                .join(', ')}</td></tr>
+              <tr><th>Kemitraan Pembelajaran</th><td>${desainPembelajaran.kemitraanPembelajaran}</td></tr>
+              <tr><th>Lingkungan Pembelajaran</th><td>${desainPembelajaran.lingkunganPembelajaran}</td></tr>
+              <tr><th>Sarana & Prasarana</th><td>${desainPembelajaran.saranaPrasarana}</td></tr>
+            </table>
+
+            <h4>BAGIAN III. PENGALAMAN BELAJAR (LANGKAH-LANGKAH PEMBELAJARAN)</h4>
+            ${rincianPertemuan
               .map(
                 (p) => `
               <table>
-                <tr><th colspan="2">Pertemuan Ke-${p.pertemuanKe} (${p.tpKode})</th></tr>
-                <tr><th width="25%">Pendahuluan (15 Menit)</th><td><ul>${p.pendahuluan.map((x) => `<li>${x}</li>`).join('')}</ul></td></tr>
-                <tr><th>Kegiatan Inti — Pembelajaran Mendalam</th><td>
+                <tr><th colspan="2">Pertemuan Ke-${p.pertemuanKe} (${p.durasiTotal}) — Fokus ${p.tpKode}</th></tr>
+                <tr><th width="25%">Kegiatan Awal<br/>(${p.pendahuluanDurasi})</th><td><ol>${p.pendahuluan
+                  .map((x) => `<li>${x}</li>`)
+                  .join('')}</ol></td></tr>
+                <tr><th>Kegiatan Inti<br/>(${p.intiDurasi})</th><td>
                   <p><b>1. ${p.inti.tahap1_memahami}</b></p>
                   <p><b>2. ${p.inti.tahap2_mengaplikasi}</b></p>
                   <p><b>3. ${p.inti.tahap3_merefleksi}</b></p>
                   <p><i>${p.inti.diferensiasi}</i></p>
                 </td></tr>
-                <tr><th>Penutup (15 Menit)</th><td><ul>${p.penutup.map((x) => `<li>${x}</li>`).join('')}</ul></td></tr>
+                <tr><th>Kegiatan Penutup<br/>(${p.penutupDurasi})</th><td><ol>${p.penutup
+                  .map((x) => `<li>${x}</li>`)
+                  .join('')}</ol></td></tr>
               </table>`
               )
               .join('')}
 
-            <h4>D. ASESMEN AUTENTIK, RUBRIK PENILAIAN & TINDAK LANJUT</h4>
+            <p><b>Tabel Refleksi Guru & Evaluasi Keterlaksanaan Pembelajaran (Standar Proses)</b></p>
             <table>
-              <tr><th width="25%">Asesmen Awal (Diagnostik)</th><td>${asesmen.diagnostik}</td></tr>
-              <tr><th>Asesmen Formatif (Proses)</th><td>${asesmen.formatif}</td></tr>
-              <tr><th>Asesmen Sumatif</th><td>${asesmen.sumatif}</td></tr>
-              <tr><th>Remedial & Pengayaan</th><td><b>Remedial:</b> ${asesmen.remedialPengayaan.remedial}<br/><b>Pengayaan:</b> ${asesmen.remedialPengayaan.pengayaan}</td></tr>
+              <tr><th width="45%">Pertanyaan Refleksi Pendidik</th><th>Catatan Evaluasi & Tindak Lanjut</th></tr>
+              ${refleksiGuru.map((rg) => `<tr><td>${rg.pertanyaan}</td><td>${rg.catatan}</td></tr>`).join('')}
             </table>
 
+            <h4>BAGIAN IV. RANCANGAN ASESMEN & RUBRIK KETERCAPAIAN (KKTP)</h4>
             <table>
-              <tr><th>Aspek Penilaian</th><th>Sangat Baik (90-100)</th><th>Baik (78-89)</th><th>Cukup (65-77)</th><th>Perlu Bimbingan (&lt;65)</th></tr>
-              ${asesmen.rubrik
+              <tr><th>Jenis Asesmen</th><th>Teknik & Bentuk Instrumen</th><th>Tujuan Penilaian</th><th>Perangkat Pendukung</th></tr>
+              ${asesmen.jenisAsesmen
                 .map(
-                  (r) =>
-                    `<tr><td><b>${r.aspek}</b></td><td>${r.sangatBaik}</td><td>${r.baik}</td><td>${r.cukup}</td><td>${r.perluBimbingan}</td></tr>`
+                  (a) =>
+                    `<tr><td><b>${a.jenis}</b></td><td>${a.teknik}</td><td>${a.tujuan}</td><td>${a.perangkat}</td></tr>`
                 )
                 .join('')}
             </table>
 
-            <h4>E. LAMPIRAN OPERASIONAL & DAFTAR PUSTAKA</h4>
+            <p><b>Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) & Tindak Lanjut</b></p>
             <table>
-              <tr><th width="25%">Kerangka LKPD</th><td>${lampiran.lkpd}</td></tr>
-              <tr><th>Bahan Bacaan</th><td>${lampiran.bahanBacaan}</td></tr>
-              <tr><th>Glosarium</th><td>${lampiran.glosarium}</td></tr>
-              <tr><th>Daftar Pustaka</th><td><ol>${lampiran.daftarPustaka.map((d) => `<li>${d}</li>`).join('')}</ol></td></tr>
+              <tr><th width="14%">Interval Nilai</th><th width="18%">Predikat</th><th width="34%">Deskripsi Capaian Kompetensi</th><th width="34%">Rencana Tindak Lanjut</th></tr>
+              ${asesmen.kktpInterval
+                .map(
+                  (k) =>
+                    `<tr><td align="center"><b>${k.interval}</b></td><td><b>${k.predikat}</b></td><td>${k.deskripsi}</td><td>${k.tindakLanjut}</td></tr>`
+                )
+                .join('')}
             </table>
+
+            <h4>LAMPIRAN 1. LEMBAR KERJA PESERTA DIDIK (LKPD)</h4>
+            <p><b>Judul LKPD:</b> ${lampiran1LKPD.judulLKPD}</p>
+            <p><b>A. Ringkasan Materi Esensial:</b><br/>${lampiran1LKPD.ringkasanMateri.replace(/\n/g, '<br/>')}</p>
+            <p><b>B. ${lampiran1LKPD.tabelStudiKasus.caption}</b></p>
+            <table>
+              <tr>${lampiran1LKPD.tabelStudiKasus.headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+              ${lampiran1LKPD.tabelStudiKasus.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`)
+                .join('')}
+            </table>
+            <p><b>C. Aktivitas 1: Eksplorasi & Analisis Terstruktur (Skor Maksimal: 20)</b></p>
+            <table>
+              <tr><th width="8%">No</th><th width="57%">Pertanyaan Eksplorasi</th><th width="35%">Jawaban Siswa</th></tr>
+              ${lampiran1LKPD.aktivitas1
+                .map((item) => `<tr><td align="center">${item.no}.</td><td>${item.soal}</td><td>........................................</td></tr>`)
+                .join('')}
+            </table>
+            <p><b>D. Aktivitas 2: Uji Pemahaman Pilihan Ganda A–E (Skor Maksimal: 80)</b></p>
+            ${lampiran1LKPD.aktivitas2PG
+              .map(
+                (pg) =>
+                  `<p><b>${pg.no}. ${pg.tanya}</b><br/>${pg.opsi.join(' &nbsp;&nbsp; ')}</p>`
+              )
+              .join('')}
+
+            <h4>LAMPIRAN 2. KISI-KISI INSTRUMEN & KUNCI JAWABAN PEGANGAN GURU</h4>
+            <table>
+              <tr><th>No</th><th>Tujuan Pembelajaran</th><th>Lingkup Materi</th><th>Indikator Soal</th><th>Level</th><th>Sebaran Soal</th></tr>
+              ${lampiran2KisiKunci.kisiKisi
+                .map(
+                  (k) =>
+                    `<tr><td align="center">${k.no}</td><td>${k.tp}</td><td>${k.materi}</td><td>${k.indikator}</td><td align="center">${k.level}</td><td>${k.sebaran}</td></tr>`
+                )
+                .join('')}
+            </table>
+            <table>
+              <tr><th width="15%">Nomor Soal</th><th width="30%">Kunci Jawaban</th><th>Pembahasan & Pedoman Penskoran</th></tr>
+              ${lampiran2KisiKunci.kunciIsian
+                .map(
+                  (ki) =>
+                    `<tr><td>Isian ${ki.no}</td><td><b>${ki.kunci}</b></td><td>Skor maksimal: ${ki.skor} poin.</td></tr>`
+                )
+                .join('')}
+              ${lampiran2KisiKunci.kunciPG
+                .map(
+                  (kp) =>
+                    `<tr><td>PG No. ${kp.no}</td><td><b>${kp.kunci}</b></td><td>${kp.bahas} (Skor: 16 poin).</td></tr>`
+                )
+                .join('')}
+            </table>
+
+            <h4>LAMPIRAN 3. GLOSARIUM & DAFTAR PUSTAKA</h4>
+            <table>
+              <tr><th width="32%">Istilah Kurikulum & Materi</th><th>Definisi Operasional</th></tr>
+              ${lampiran3GlosariumPustaka.glosarium
+                .map((g) => `<tr><td><b>${g.istilah}</b></td><td>${g.arti}</td></tr>`)
+                .join('')}
+            </table>
+            <p><b>Daftar Pustaka:</b></p>
+            <ol>${lampiran3GlosariumPustaka.daftarPustaka.map((dp) => `<li>${dp}</li>`).join('')}</ol>
 
             <br/>
             <table style="border:none;">
               <tr style="border:none;">
                 <td style="border:none; width:50%; text-align:center;">
-                  Mengetahui,<br/>Kepala Sekolah<br/><br/><br/><br/>
-                  <b><u>${identitas.kepalaSekolah}</u></b>
+                  Mengetahui,<br/>Kepala Satuan Pendidikan<br/><br/><br/><br/>
+                  <b><u>${identitas.kepalaSekolah}</u></b><br/>
+                  NIP. ....................................................
                 </td>
                 <td style="border:none; width:50%; text-align:center;">
                   Jambi, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br/>
-                  Guru Mata Pelajaran<br/><br/><br/><br/>
+                  Guru Mata Pelajaran Penyusun,<br/><br/><br/><br/>
                   <b><u>${identitas.namaPenyusun}</u></b><br/>
                   NIP. ${identitas.nipPenyusun}
                 </td>
@@ -688,7 +1097,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `RPPM_ModulAjar_${identitas.mataPelajaran.replace(/\s+/g, '_')}.doc`;
+        link.download = `Modul_Ajar_RPPM_${identitas.mataPelajaran.replace(/\s+/g, '_')}.doc`;
         link.click();
       };
 
@@ -969,7 +1378,7 @@
                       type="text"
                       value={regForm.nama}
                       onChange={(e) => setRegForm({ ...regForm, nama: e.target.value })}
-                      placeholder="Contoh: Irma Wahyuni, S.Pd"
+                      placeholder="Contoh: A. Rahman, S.Kom., Gr."
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
                     />
                   </div>
@@ -1346,7 +1755,7 @@
                 <div className="bg-gradient-to-r from-indigo-700 to-blue-700 text-white rounded-3xl p-6 shadow">
                   <h2 className="text-xl font-extrabold">Selamat Datang, {currentUser.nama}!</h2>
                   <p className="text-xs text-indigo-100 mt-1 max-w-2xl">
-                    Susun RPPM & Modul Ajar sesuai standar regulasi Kemendikdasmen (Permendikbudristek No. 16/2022 & KepKa BSKAP No. 046/H/KR/2025) serta kelola Agenda Guru terintegrasi Spreadsheet.
+                    Susun RPPM & Modul Ajar lengkap sesuai Permendikbudristek No. 16/2022, 21/2022, 12/2024 jo. KepKa BSKAP No. 046/H/KR/2025 serta kelola Agenda Guru terintegrasi Spreadsheet.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
@@ -1387,7 +1796,7 @@
               </div>
             )}
 
-            {/* MENU 2: GENERATOR RPPM & MODUL AJAR (STANDAR REGULASI LENGKAP) */}
+            {/* MENU 2: GENERATOR RPPM & MODUL AJAR (STANDAR REGULASI LENGKAP & DINAMIS) */}
             {activeNav === 'generator_rppm' && (
               <div className="grid lg:grid-cols-12 gap-6 items-start">
                 {/* Panel Kiri: Parameter Penyusunan RPPM */}
@@ -1395,7 +1804,7 @@
                   <div className="border-b pb-3">
                     <h2 className="text-base font-extrabold text-slate-800">Parameter RPPM & Modul Ajar</h2>
                     <p className="text-[11px] text-slate-500">
-                      Selaras Permendikbudristek 16/2022 & KepKa BSKAP 046/H/KR/2025
+                      Otomatis menyusun Bagian I–IV, Refleksi Guru, serta Lampiran 1–3 (LKPD, Kisi-Kisi, Glosarium & Pustaka)
                     </p>
                   </div>
 
@@ -1409,14 +1818,25 @@
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Konsentrasi / Program Keahlian</label>
-                    <input
-                      type="text"
-                      value={rppmInput.konsentrasiKeahlian}
-                      onChange={(e) => setRppmInput({ ...rppmInput, konsentrasiKeahlian: e.target.value })}
-                      className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
-                    />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Konsentrasi Keahlian</label>
+                      <input
+                        type="text"
+                        value={rppmInput.konsentrasiKeahlian}
+                        onChange={(e) => setRppmInput({ ...rppmInput, konsentrasiKeahlian: e.target.value })}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Elemen CP</label>
+                      <input
+                        type="text"
+                        value={rppmInput.elemenCP}
+                        onChange={(e) => setRppmInput({ ...rppmInput, elemenCP: e.target.value })}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1463,7 +1883,7 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Kompetensi Awal (Prasyarat Siswa)</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Kompetensi Awal (Diagnostik Prasyarat)</label>
                     <textarea
                       rows="2"
                       value={rppmInput.kompetensiAwal}
@@ -1495,9 +1915,10 @@
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Alokasi Waktu</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Alokasi Waktu Total</label>
                       <input
                         type="text"
+                        placeholder="Contoh: 4 x 45 Menit"
                         value={rppmInput.alokasiWaktu}
                         onChange={(e) => setRppmInput({ ...rppmInput, alokasiWaktu: e.target.value })}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
@@ -1521,7 +1942,7 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Konteks Lokal / Dunia Kerja</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Konteks Lokal / Studi Kasus Dunia Kerja</label>
                     <input
                       type="text"
                       value={rppmInput.konteksLokal}
@@ -1561,6 +1982,37 @@
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Prinsip Pembelajaran Mendalam (Deep Learning)
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {DEEP_PRINCIPLES.map((pr) => {
+                        const checked = rppmInput.prinsipDipilih.includes(pr.id);
+                        return (
+                          <label
+                            key={pr.id}
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] cursor-pointer ${
+                              checked ? 'bg-emerald-50 border-emerald-400 font-bold text-emerald-800' : 'border-slate-200'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const next = checked
+                                  ? rppmInput.prinsipDipilih.filter((x) => x !== pr.id)
+                                  : [...rppmInput.prinsipDipilih, pr.id];
+                                setRppmInput({ ...rppmInput, prinsipDipilih: next });
+                              }}
+                            />
+                            {pr.label}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={handleGenerateRPPMClick}
@@ -1578,204 +2030,236 @@
                         Pratinjau Dokumen Resmi RPPM / Modul Ajar
                       </h3>
                       <p className="text-[11px] text-slate-500">
-                        Memuat Identitas, Kompetensi Awal, TP & KKTP, Sintaks Pembelajaran Mendalam, Diferensiasi, Asesmen Rubrik, Lampiran & Pengesahan
+                        Lengkap Bagian I–IV, Refleksi Guru, serta Lampiran 1–3 (LKPD, Kisi-Kisi, Glosarium & Daftar Pustaka)
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleExportRPPMWord}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
-                    >
-                      📄 Unduh Word (.DOC) Resmi
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSendRPPMToAgenda}
+                        className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow"
+                      >
+                        📥 Kirim ke Buku Agenda
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleExportRPPMWord}
+                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
+                      >
+                        📄 Unduh Word (.DOC) Lengkap
+                      </button>
+                    </div>
                   </div>
 
                   {rppmUpdatedBanner && (
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">
-                      ✅ Naskah lengkap RPPM & Modul Ajar berhasil diperbarui sesuai input terbaru dan regulasi Kurikulum Nasional!
+                      {rppmUpdatedBanner}
                     </div>
                   )}
 
                   {generatedRPPM && (
-                    <div className="space-y-5 text-xs text-slate-800">
-                      {/* Kop & Identitas */}
-                      <div className="text-center border-b-2 border-slate-800 pb-3">
-                        <p className="font-extrabold text-sm uppercase">
-                          RENCANA PELAKSANAAN PEMBELAJARAN MENDALAM (RPPM) / MODUL AJAR
+                    <div className="space-y-6 text-xs text-slate-800">
+                      {/* Kop Resmi */}
+                      <div className="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
+                        <p className="font-bold text-[11px] uppercase tracking-wider text-slate-600">
+                          KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH
                         </p>
-                        <p className="font-bold">{generatedRPPM.identitas.satuanPendidikan}</p>
-                        <p className="text-[11px] text-slate-600">Tahun Ajaran {generatedRPPM.identitas.tahunAjaran}</p>
+                        <p className="font-extrabold text-sm uppercase">
+                          MODUL AJAR / RENCANA PELAKSANAAN PEMBELAJARAN MENDALAM (RPPM)
+                        </p>
+                        <p className="italic text-[11px] text-indigo-800">
+                          Berbasis Pendekatan Deep Learning (Berkesadaran, Bermakna, Menggembirakan)
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          Selaras Permendikbudristek No. 12 Tahun 2024 jo. KepKa BSKAP No. 046/H/KR/2025 & Kebijakan Kurikulum Nasional 2026
+                        </p>
                       </div>
 
-                      <div>
-                        <h4 className="font-extrabold text-indigo-800 uppercase mb-2">
-                          A. Identitas Modul Ajar & Kompetensi Awal
+                      {/* Landasan Regulasi */}
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <h4 className="font-extrabold text-slate-900 uppercase mb-1.5">
+                          Landasan Regulasi & Standar Penyusunan Perangkat Ajar
+                        </h4>
+                        <ol className="list-decimal ml-5 space-y-0.5 text-[11px] text-slate-700">
+                          {generatedRPPM.landasanRegulasi.map((reg, i) => (
+                            <li key={i}>{reg}</li>
+                          ))}
+                        </ol>
+                      </div>
+
+                      {/* BAGIAN I */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Bagian I. Identitas Modul Ajar & Identifikasi Kesiapan Belajar
                         </h4>
                         <table className="w-full border-collapse border border-slate-300 text-xs">
                           <tbody>
                             <tr>
-                              <th className="border p-2 bg-slate-50 text-left w-1/3">Konsentrasi Keahlian</th>
-                              <td className="border p-2">{generatedRPPM.identitas.konsentrasiKeahlian}</td>
+                              <th className="border p-2 bg-slate-50 text-left w-1/4">Satuan Pendidikan</th>
+                              <td className="border p-2 w-1/4">{generatedRPPM.identitas.satuanPendidikan}</td>
+                              <th className="border p-2 bg-slate-50 text-left w-1/4">Mata Pelajaran</th>
+                              <td className="border p-2 w-1/4 font-bold">{generatedRPPM.identitas.mataPelajaran}</td>
                             </tr>
                             <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Mata Pelajaran</th>
-                              <td className="border p-2 font-semibold">{generatedRPPM.identitas.mataPelajaran}</td>
-                            </tr>
-                            <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Fase / Kelas / Semester</th>
+                              <th className="border p-2 bg-slate-50 text-left">Nama Penyusun</th>
+                              <td className="border p-2">{generatedRPPM.identitas.namaPenyusun}</td>
+                              <th className="border p-2 bg-slate-50 text-left">Fase / Kelas / Smt</th>
                               <td className="border p-2">{generatedRPPM.identitas.faseKelasSemester}</td>
                             </tr>
                             <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Materi Pokok / Topik</th>
-                              <td className="border p-2 font-semibold">{generatedRPPM.identitas.materiPokok}</td>
-                            </tr>
-                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Tahun Ajaran</th>
+                              <td className="border p-2">{generatedRPPM.identitas.tahunAjaran}</td>
                               <th className="border p-2 bg-slate-50 text-left">Alokasi Waktu</th>
-                              <td className="border p-2">
-                                {generatedRPPM.identitas.alokasiWaktu} ({generatedRPPM.identitas.jumlahPertemuan})
-                              </td>
+                              <td className="border p-2">{generatedRPPM.identitas.jumlahPertemuan}</td>
                             </tr>
                             <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Kompetensi Awal (Prasyarat)</th>
-                              <td className="border p-2">{generatedRPPM.komponenInti.kompetensiAwal}</td>
-                            </tr>
-                            <tr>
-                              <th className="border p-2 bg-slate-50 text-left">8 Dimensi Profil Lulusan</th>
-                              <td className="border p-2">
-                                {generatedRPPM.komponenInti.dimensiProfilLulusan.map((d) => d.label).join(', ')}
-                              </td>
-                            </tr>
-                            <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Model Pedagogis</th>
-                              <td className="border p-2">{generatedRPPM.komponenInti.modelPedagogis}</td>
-                            </tr>
-                            <tr>
-                              <th className="border p-2 bg-slate-50 text-left">Sarana & Prasarana</th>
-                              <td className="border p-2">{generatedRPPM.komponenInti.saranaPrasarana}</td>
+                              <th className="border p-2 bg-slate-50 text-left">Elemen CP</th>
+                              <td className="border p-2">{generatedRPPM.identitas.elemenCP}</td>
+                              <th className="border p-2 bg-slate-50 text-left">Materi Pokok</th>
+                              <td className="border p-2 font-bold">{generatedRPPM.identitas.materiPokok}</td>
                             </tr>
                           </tbody>
                         </table>
-                      </div>
 
-                      {/* Komponen Inti: CP, Pemahaman Bermakna, Pemantik, TP & KKTP */}
-                      <div>
-                        <h4 className="font-extrabold text-indigo-800 uppercase mb-2">
-                          B. Komponen Inti, Alur Tujuan Pembelajaran (TP) & KKTP
-                        </h4>
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 mb-3">
-                          <p>
-                            <b>Capaian Pembelajaran (CP):</b> {generatedRPPM.komponenInti.capaianPembelajaran}
-                          </p>
-                          <p>
-                            <b>Pemahaman Bermakna:</b> {generatedRPPM.komponenInti.pemahamanBermakna}
-                          </p>
-                          <div>
-                            <b>Pertanyaan Pemantik:</b>
-                            <ul className="list-disc ml-5 mt-1">
-                              {generatedRPPM.komponenInti.pertanyaanPemantik.map((q, idx) => (
-                                <li key={idx}>{q}</li>
-                              ))}
-                            </ul>
-                          </div>
+                        <div className="p-3 rounded-xl border border-slate-200 space-y-1.5">
+                          <p className="font-bold text-slate-900">1. Identifikasi Kesiapan Peserta Didik (Diagnostik Awal)</p>
+                          <p><b>• Pengetahuan Awal:</b> {generatedRPPM.kesiapanBelajar.pengetahuanAwal}</p>
+                          <p><b>• Minat & Gaya Belajar:</b> {generatedRPPM.kesiapanBelajar.minatGayaBelajar}</p>
+                          <p><b>• Kebutuhan Diferensiasi Belajar:</b> {generatedRPPM.kesiapanBelajar.kebutuhanDiferensiasi}</p>
+                          <p className="pt-1"><b>2. Karakteristik Materi Pelajaran:</b> {generatedRPPM.kesiapanBelajar.karakteristikMateri}</p>
                         </div>
 
                         <table className="w-full border-collapse border border-slate-300 text-xs">
                           <thead>
                             <tr className="bg-slate-100">
-                              <th className="border p-2 w-16">Kode</th>
-                              <th className="border p-2">Rumusan Tujuan Pembelajaran (TP)</th>
-                              <th className="border p-2">Kriteria Ketercapaian (KKTP)</th>
+                              <th className="border p-2 text-left w-1/3">Dimensi Profil Lulusan (2026)</th>
+                              <th className="border p-2 text-left">Implementasi Konkret dalam Pembelajaran</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {generatedRPPM.komponenInti.daftarTP.map((tp) => (
-                              <tr key={tp.kode}>
-                                <td className="border p-2 font-bold text-center">{tp.kode}</td>
-                                <td className="border p-2">{tp.rumusan}</td>
-                                <td className="border p-2">{tp.kktp}</td>
+                            {generatedRPPM.desainPembelajaran.dimensiProfilLulusan.map((d) => (
+                              <tr key={d.id}>
+                                <td className="border p-2 font-bold text-indigo-800">☑ {d.label}</td>
+                                <td className="border p-2">{d.desc}</td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       </div>
 
-                      {/* Skenario Pembelajaran Mendalam & Diferensiasi */}
-                      <div>
-                        <h4 className="font-extrabold text-indigo-800 uppercase mb-2">
-                          C. Skenario Pengalaman Belajar Mendalam & Diferensiasi
+                      {/* BAGIAN II */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Bagian II. Desain Pembelajaran Mendalam
                         </h4>
-                        <div className="space-y-3">
-                          {generatedRPPM.komponenInti.rincianPertemuan.map((p) => (
-                            <div key={p.pertemuanKe} className="border border-slate-300 rounded-xl p-3.5 space-y-2">
-                              <p className="font-extrabold text-slate-900 bg-indigo-50 px-2.5 py-1 rounded">
-                                Pertemuan Ke-{p.pertemuanKe} ({p.tpKode})
-                              </p>
-                              <div>
-                                <p className="font-bold text-slate-700">1. Pendahuluan (15 Menit):</p>
-                                <ul className="list-disc ml-5 text-slate-600">
-                                  {p.pendahuluan.map((item, i) => (
-                                    <li key={i}>{item}</li>
+                        <table className="w-full border-collapse border border-slate-300 text-xs">
+                          <tbody>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left w-1/4">Capaian Pembelajaran</th>
+                              <td className="border p-2">{generatedRPPM.desainPembelajaran.capaianPembelajaran}</td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Tujuan Pembelajaran & KKTP</th>
+                              <td className="border p-2 space-y-1.5">
+                                {generatedRPPM.desainPembelajaran.daftarTP.map((tp) => (
+                                  <div key={tp.kode} className="pb-1 border-b last:border-b-0 border-slate-200">
+                                    <p><b>[{tp.kode}]</b> {tp.rumusan}</p>
+                                    <p className="text-[11px] text-emerald-800"><i>Indikator KKTP:</i> {tp.kktp}</p>
+                                  </div>
+                                ))}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Pemahaman Bermakna</th>
+                              <td className="border p-2">{generatedRPPM.desainPembelajaran.pemahamanBermakna}</td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Pertanyaan Pemantik</th>
+                              <td className="border p-2">
+                                <ul className="list-disc ml-4">
+                                  {generatedRPPM.desainPembelajaran.pertanyaanPemantik.map((q, i) => (
+                                    <li key={i}>{q}</li>
                                   ))}
                                 </ul>
-                              </div>
-                              <div className="space-y-1">
-                                <p className="font-bold text-slate-700">2. Kegiatan Inti — Pembelajaran Mendalam:</p>
-                                <p className="pl-3 border-l-2 border-indigo-400">{p.inti.tahap1_memahami}</p>
-                                <p className="pl-3 border-l-2 border-emerald-400">{p.inti.tahap2_mengaplikasi}</p>
-                                <p className="pl-3 border-l-2 border-amber-400">{p.inti.tahap3_merefleksi}</p>
-                                <p className="p-2 rounded bg-amber-50/70 border border-amber-200 text-[11px]">
-                                  <b>{p.inti.diferensiasi}</b>
-                                </p>
-                              </div>
-                              <div>
-                                <p className="font-bold text-slate-700">3. Penutup (15 Menit):</p>
-                                <ul className="list-disc ml-5 text-slate-600">
-                                  {p.penutup.map((item, i) => (
-                                    <li key={i}>{item}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Lintas Disiplin Ilmu</th>
+                              <td className="border p-2 whitespace-pre-line">{generatedRPPM.desainPembelajaran.lintasDisiplin}</td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Praktik Pedagogis</th>
+                              <td className="border p-2">
+                                <b>Model:</b> {generatedRPPM.desainPembelajaran.modelPedagogis} • <b>Prinsip:</b>{' '}
+                                {generatedRPPM.desainPembelajaran.prinsipPembelajaran.map((p) => p.label).join(', ')}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Kemitraan & Lingkungan</th>
+                              <td className="border p-2">
+                                {generatedRPPM.desainPembelajaran.kemitraanPembelajaran} {generatedRPPM.desainPembelajaran.lingkunganPembelajaran}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th className="border p-2 bg-slate-50 text-left">Sarana & Prasarana</th>
+                              <td className="border p-2">{generatedRPPM.desainPembelajaran.saranaPrasarana}</td>
+                            </tr>
+                          </tbody>
+                        </table>
                       </div>
 
-                      {/* Asesmen & Rubrik */}
-                      <div>
-                        <h4 className="font-extrabold text-indigo-800 uppercase mb-2">
-                          D. Asesmen Autentik, Rubrik Penilaian & Remedial/Pengayaan
+                      {/* BAGIAN III */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Bagian III. Pengalaman Belajar Mendalam & Refleksi Guru
                         </h4>
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 mb-3">
-                          <p>{generatedRPPM.asesmen.diagnostik}</p>
-                          <p>{generatedRPPM.asesmen.formatif}</p>
-                          <p>{generatedRPPM.asesmen.sumatif}</p>
-                          <p>
-                            <b>Program Remedial:</b> {generatedRPPM.asesmen.remedialPengayaan.remedial}
-                          </p>
-                          <p>
-                            <b>Program Pengayaan:</b> {generatedRPPM.asesmen.remedialPengayaan.pengayaan}
-                          </p>
-                        </div>
+                        {generatedRPPM.rincianPertemuan.map((p) => (
+                          <div key={p.pertemuanKe} className="border border-slate-300 rounded-xl p-3.5 space-y-2">
+                            <p className="font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded">
+                              Pertemuan Ke-{p.pertemuanKe} ({p.durasiTotal}) — Fokus {p.tpKode}
+                            </p>
+                            <div>
+                              <p className="font-bold text-slate-700">1. Kegiatan Awal ({p.pendahuluanDurasi}):</p>
+                              <ul className="list-disc ml-5 text-slate-600">
+                                {p.pendahuluan.map((item, i) => (
+                                  <li key={i}>{item}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="font-bold text-slate-700">2. Kegiatan Inti ({p.intiDurasi}) — Siklus Pembelajaran Mendalam:</p>
+                              <p className="pl-3 border-l-2 border-indigo-400">{p.inti.tahap1_memahami}</p>
+                              <p className="pl-3 border-l-2 border-emerald-400">{p.inti.tahap2_mengaplikasi}</p>
+                              <p className="pl-3 border-l-2 border-amber-400">{p.inti.tahap3_merefleksi}</p>
+                              <p className="p-2 rounded bg-amber-50/70 border border-amber-200 text-[11px]">
+                                <b>{p.inti.diferensiasi}</b>
+                              </p>
+                            </div>
+                            <div>
+                              <p className="font-bold text-slate-700">3. Kegiatan Penutup ({p.penutupDurasi}):</p>
+                              <ul className="list-disc ml-5 text-slate-600">
+                                {p.penutup.map((item, i) => (
+                                  <li key={i}>{item}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        ))}
 
-                        <div className="overflow-x-auto">
-                          <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                        <div className="border border-slate-300 rounded-xl p-3 bg-slate-50">
+                          <p className="font-bold text-slate-800 mb-1.5">Tabel Refleksi Pendidik (Pasca-Pembelajaran)</p>
+                          <table className="w-full border-collapse border border-slate-300 text-[11px] bg-white">
                             <thead>
                               <tr className="bg-slate-100">
-                                <th className="border p-2">Aspek Penilaian</th>
-                                <th className="border p-2">Sangat Baik (90–100)</th>
-                                <th className="border p-2">Baik (78–89)</th>
-                                <th className="border p-2">Cukup (65–77)</th>
-                                <th className="border p-2">Perlu Bimbingan (&lt;65)</th>
+                                <th className="border p-2 text-left">Pertanyaan Refleksi Guru</th>
+                                <th className="border p-2 text-left">Catatan Evaluasi & Tindak Lanjut</th>
                               </tr>
                             </thead>
                             <tbody>
-                              {generatedRPPM.asesmen.rubrik.map((r, idx) => (
+                              {generatedRPPM.refleksiGuru.map((rg, idx) => (
                                 <tr key={idx}>
-                                  <td className="border p-2 font-bold">{r.aspek}</td>
-                                  <td className="border p-2">{r.sangatBaik}</td>
-                                  <td className="border p-2">{r.baik}</td>
-                                  <td className="border p-2">{r.cukup}</td>
-                                  <td className="border p-2">{r.perluBimbingan}</td>
+                                  <td className="border p-2 font-semibold">{rg.pertanyaan}</td>
+                                  <td className="border p-2 text-slate-600">{rg.catatan}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1783,52 +2267,192 @@
                         </div>
                       </div>
 
-                      {/* Lampiran & Pengesahan */}
-                      <div>
-                        <h4 className="font-extrabold text-indigo-800 uppercase mb-2">
-                          E. Lampiran Operasional & Pengesahan Resmi
+                      {/* BAGIAN IV */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Bagian IV. Rancangan Asesmen & Rubrik Ketercapaian (KKTP)
                         </h4>
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 mb-4">
-                          <p>
-                            <b>1. Kerangka LKPD:</b> {generatedRPPM.lampiran.lkpd}
-                          </p>
-                          <p>
-                            <b>2. Bahan Bacaan:</b> {generatedRPPM.lampiran.bahanBacaan}
-                          </p>
-                          <p>
-                            <b>3. Glosarium:</b> {generatedRPPM.lampiran.glosarium}
-                          </p>
-                          <div>
-                            <b>4. Daftar Pustaka:</b>
-                            <ol className="list-decimal ml-5 mt-1">
-                              {generatedRPPM.lampiran.daftarPustaka.map((dp, i) => (
-                                <li key={i}>{dp}</li>
-                              ))}
-                            </ol>
-                          </div>
+                        <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                          <thead>
+                            <tr className="bg-slate-100">
+                              <th className="border p-2">Jenis Asesmen</th>
+                              <th className="border p-2">Teknik & Bentuk Instrumen</th>
+                              <th className="border p-2">Tujuan Penilaian</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {generatedRPPM.asesmen.jenisAsesmen.map((a, i) => (
+                              <tr key={i}>
+                                <td className="border p-2 font-bold">{a.jenis}</td>
+                                <td className="border p-2">{a.teknik}</td>
+                                <td className="border p-2">{a.tujuan}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+
+                        <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                          <thead>
+                            <tr className="bg-slate-100">
+                              <th className="border p-2 w-16">Interval</th>
+                              <th className="border p-2 w-24">Predikat</th>
+                              <th className="border p-2">Deskripsi Capaian Kompetensi</th>
+                              <th className="border p-2">Rencana Tindak Lanjut</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {generatedRPPM.asesmen.kktpInterval.map((k, i) => (
+                              <tr key={i}>
+                                <td className="border p-2 text-center font-bold">{k.interval}</td>
+                                <td className="border p-2 font-bold">{k.predikat}</td>
+                                <td className="border p-2">{k.deskripsi}</td>
+                                <td className="border p-2">{k.tindakLanjut}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* LAMPIRAN 1: LKPD DINAMIS */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Lampiran 1. Lembar Kerja Peserta Didik (LKPD)
+                        </h4>
+                        <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                          <p className="font-bold text-slate-900">{generatedRPPM.lampiran1LKPD.judulLKPD}</p>
+                          <p className="whitespace-pre-line text-[11px]">{generatedRPPM.lampiran1LKPD.ringkasanMateri}</p>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4 pt-3 text-center border-t border-slate-300">
-                          <div>
-                            <p>Mengetahui,</p>
-                            <p>Kepala Sekolah</p>
-                            <div className="h-14" />
-                            <p className="font-bold underline">{generatedRPPM.identitas.kepalaSekolah}</p>
+                        <div className="overflow-x-auto">
+                          <p className="font-bold text-[11px] mb-1">{generatedRPPM.lampiran1LKPD.tabelStudiKasus.caption}</p>
+                          <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                            <thead>
+                              <tr className="bg-slate-100">
+                                {generatedRPPM.lampiran1LKPD.tabelStudiKasus.headers.map((h, i) => (
+                                  <th key={i} className="border p-1.5">{h}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {generatedRPPM.lampiran1LKPD.tabelStudiKasus.rows.map((row, rIdx) => (
+                                <tr key={rIdx}>
+                                  {row.map((cell, cIdx) => (
+                                    <td key={cIdx} className="border p-1.5">{cell}</td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <p className="font-bold">Aktivitas 1: Eksplorasi & Analisis Terstruktur (Skor Maks. 20)</p>
+                          <ol className="list-decimal ml-5 space-y-1 text-[11px]">
+                            {generatedRPPM.lampiran1LKPD.aktivitas1.map((item) => (
+                              <li key={item.no}>{item.soal}</li>
+                            ))}
+                          </ol>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <p className="font-bold">Aktivitas 2: Uji Pemahaman Pilihan Ganda A–E (Skor Maks. 80)</p>
+                          <div className="space-y-2 text-[11px]">
+                            {generatedRPPM.lampiran1LKPD.aktivitas2PG.map((pg) => (
+                              <div key={pg.no} className="p-2 rounded bg-slate-50 border border-slate-200">
+                                <p className="font-semibold">{pg.no}. {pg.tanya}</p>
+                                <p className="text-slate-600 mt-0.5">{pg.opsi.join('  |  ')}</p>
+                              </div>
+                            ))}
                           </div>
-                          <div>
-                            <p>
-                              Jambi,{' '}
-                              {new Date().toLocaleDateString('id-ID', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                              })}
-                            </p>
-                            <p>Guru Mata Pelajaran</p>
-                            <div className="h-14" />
-                            <p className="font-bold underline">{generatedRPPM.identitas.namaPenyusun}</p>
-                            <p className="text-[11px]">NIP. {generatedRPPM.identitas.nipPenyusun}</p>
-                          </div>
+                        </div>
+                      </div>
+
+                      {/* LAMPIRAN 2: KISI-KISI & KUNCI JAWABAN */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Lampiran 2. Kisi-Kisi Instrumen & Kunci Jawaban Pegangan Guru
+                        </h4>
+                        <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                          <thead>
+                            <tr className="bg-slate-100">
+                              <th className="border p-1.5 w-16">Soal</th>
+                              <th className="border p-1.5 w-36">Kunci Jawaban</th>
+                              <th className="border p-1.5">Pembahasan & Pedoman Penskoran</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {generatedRPPM.lampiran2KisiKunci.kunciIsian.map((ki) => (
+                              <tr key={`i-${ki.no}`}>
+                                <td className="border p-1.5 font-bold">Isian {ki.no}</td>
+                                <td className="border p-1.5 font-bold text-emerald-800">{ki.kunci}</td>
+                                <td className="border p-1.5">Skor maksimal {ki.skor} poin.</td>
+                              </tr>
+                            ))}
+                            {generatedRPPM.lampiran2KisiKunci.kunciPG.map((kp) => (
+                              <tr key={`pg-${kp.no}`}>
+                                <td className="border p-1.5 font-bold">PG No. {kp.no}</td>
+                                <td className="border p-1.5 font-bold text-indigo-800">{kp.kunci}</td>
+                                <td className="border p-1.5">{kp.bahas} (Skor: 16 poin).</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* LAMPIRAN 3: GLOSARIUM & DAFTAR PUSTAKA */}
+                      <div className="space-y-3">
+                        <h4 className="font-extrabold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border-l-4 border-indigo-700 uppercase">
+                          Lampiran 3. Glosarium & Daftar Pustaka
+                        </h4>
+                        <table className="w-full border-collapse border border-slate-300 text-[11px]">
+                          <thead>
+                            <tr className="bg-slate-100">
+                              <th className="border p-2 text-left w-1/3">Istilah Kurikulum & Materi</th>
+                              <th className="border p-2 text-left">Definisi Operasional</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {generatedRPPM.lampiran3GlosariumPustaka.glosarium.map((g, i) => (
+                              <tr key={i}>
+                                <td className="border p-2 font-bold">{g.istilah}</td>
+                                <td className="border p-2">{g.arti}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                          <p className="font-bold mb-1">Daftar Pustaka:</p>
+                          <ol className="list-decimal ml-5 space-y-1 text-[11px]">
+                            {generatedRPPM.lampiran3GlosariumPustaka.daftarPustaka.map((dp, i) => (
+                              <li key={i}>{dp}</li>
+                            ))}
+                          </ol>
+                        </div>
+                      </div>
+
+                      {/* Blok Pengesahan Resmi */}
+                      <div className="grid grid-cols-2 gap-4 pt-4 text-center border-t-2 border-slate-300">
+                        <div>
+                          <p>Mengetahui,</p>
+                          <p>Kepala Satuan Pendidikan</p>
+                          <div className="h-14" />
+                          <p className="font-bold underline">{generatedRPPM.identitas.kepalaSekolah}</p>
+                          <p className="text-[11px]">NIP. ....................................................</p>
+                        </div>
+                        <div>
+                          <p>
+                            Jambi,{' '}
+                            {new Date().toLocaleDateString('id-ID', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                            })}
+                          </p>
+                          <p>Guru Mata Pelajaran Penyusun,</p>
+                          <div className="h-14" />
+                          <p className="font-bold underline">{generatedRPPM.identitas.namaPenyusun}</p>
+                          <p className="text-[11px]">NIP. {generatedRPPM.identitas.nipPenyusun}</p>
                         </div>
                       </div>
                     </div>
@@ -1848,9 +2472,9 @@
                     <span className="px-2.5 py-1 rounded-full bg-indigo-700 text-white font-bold text-[10px]">
                       Tahap Memahami
                     </span>
-                    <h3 className="font-extrabold text-sm">Studi Kasus & Bedah SOP Nyata</h3>
+                    <h3 className="font-extrabold text-sm">Studi Kasus & Bedah Prosedur Nyata</h3>
                     <p className="text-slate-700">
-                      Siswa menganalisis skenario video/kasus lapangan di {rppmInput.konteksLokal} untuk menemukan titik kritis penerapan {rppmInput.topik}.
+                      Siswa menganalisis skenario kasus lapangan di {rppmInput.konteksLokal} untuk menemukan titik kritis penerapan {rppmInput.topik}.
                     </p>
                   </div>
                   <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
@@ -1883,7 +2507,7 @@
                 </h2>
                 <div className="grid md:grid-cols-2 gap-4 text-xs">
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-                    <h3 className="font-extrabold text-indigo-800 text-sm">1. Estafet Kartu Prosedur (SOP Relay Race)</h3>
+                    <h3 className="font-extrabold text-indigo-800 text-sm">1. Estafet Kartu Prosedur (Relay Race)</h3>
                     <p>
                       <b>Tujuan:</b> Melatih ketepatan urutan langkah kerja pada materi <i>{rppmInput.topik}</i>.
                     </p>
@@ -1892,7 +2516,7 @@
                     </p>
                   </div>
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-                    <h3 className="font-extrabold text-emerald-800 text-sm">2. Detektif Keselamatan & Kualitas</h3>
+                    <h3 className="font-extrabold text-emerald-800 text-sm">2. Detektif Ketelitian & Kualitas</h3>
                     <p>
                       <b>Tujuan:</b> Mengasah penalaran kritis terhadap kesalahan umum di {rppmInput.konteksLokal}.
                     </p>
@@ -2290,339 +2914,4 @@
                       </table>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 pt-4 text-xs text-center">
-                      <div>
-                        <p>MENGETAHUI</p>
-                        <p>KEPALA SEKOLAH</p>
-                        <div className="h-12" />
-                        <p className="font-bold underline">{schoolSettings.kepalaSekolah}</p>
-                      </div>
-                      <div>
-                        <p>JAMBI, ............................</p>
-                        <p>GURU BIDANG STUDI</p>
-                        <div className="h-12" />
-                        <p className="font-bold underline">{currentUser.nama}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* FORMAT 3: DAFTAR HADIR SISWA */}
-                {agendaSubTab === 'daftar_hadir' && (
-                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div className="text-center">
-                      <h3 className="font-extrabold text-sm uppercase">DAFTAR HADIR SISWA</h3>
-                      <p className="font-bold text-xs">{schoolSettings.sekolah}</p>
-                      <p className="text-[11px]">TAHUN AJARAN {schoolSettings.tahunAjaran}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-3 items-center text-xs bg-slate-50 p-3 rounded-xl border">
-                      <span>
-                        <b>Kelas:</b> {selectedAgendaClass}
-                      </span>
-                      <span>
-                        <b>Wali Kelas:</b>{' '}
-                        <input
-                          value={waliKelasName}
-                          onChange={(e) => setWaliKelasName(e.target.value)}
-                          className="border rounded px-2 py-0.5"
-                        />
-                      </span>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full border-collapse border border-slate-400 text-xs">
-                        <thead>
-                          <tr className="bg-slate-100 text-center">
-                            <th rowSpan="2" className="border border-slate-400 p-2 w-12">NO. URUT</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2">NIPD/NIS</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2">NAMA SISWA</th>
-                            <th colSpan="3" className="border border-slate-400 p-1">ABSENSI</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2 w-14">JMLH</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2 w-14">%</th>
-                            <th rowSpan="2" className="border border-slate-400 p-2">KET</th>
-                          </tr>
-                          <tr className="bg-slate-100 text-center">
-                            <th className="border border-slate-400 p-1 w-14">S</th>
-                            <th className="border border-slate-400 p-1 w-14">I</th>
-                            <th className="border border-slate-400 p-1 w-14">A</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {classStudents.map((s, idx) => {
-                            const att = attendanceMap[s.id] || { S: 0, I: 0, A: 0 };
-                            const jml = Number(att.S || 0) + Number(att.I || 0) + Number(att.A || 0);
-                            const pct = Math.max(0, 100 - jml * 5);
-                            return (
-                              <tr key={s.id}>
-                                <td className="border border-slate-400 p-2 text-center">{idx + 1}</td>
-                                <td className="border border-slate-400 p-2">{s.nis}</td>
-                                <td className="border border-slate-400 p-2 font-semibold">{s.nama}</td>
-                                {['S', 'I', 'A'].map((k) => (
-                                  <td key={k} className="border border-slate-400 p-1 text-center">
-                                    <input
-                                      type="number"
-                                      min="0"
-                                      value={att[k] || 0}
-                                      onChange={(e) => {
-                                        const nextMap = {
-                                          ...attendanceMap,
-                                          [s.id]: { ...att, [k]: Number(e.target.value) },
-                                        };
-                                        setAttendanceMap(nextMap);
-                                        syncToSpreadsheet({ attendanceMap: nextMap });
-                                      }}
-                                      className="w-12 text-center border rounded py-0.5"
-                                    />
-                                  </td>
-                                ))}
-                                <td className="border border-slate-400 p-2 text-center font-bold">{jml}</td>
-                                <td className="border border-slate-400 p-2 text-center">{pct}%</td>
-                                <td className="border border-slate-400 p-1">
-                                  <input
-                                    type="text"
-                                    value={attendanceMetaMap[s.id] || ''}
-                                    onChange={(e) => {
-                                      const nextMeta = { ...attendanceMetaMap, [s.id]: e.target.value };
-                                      setAttendanceMetaMap(nextMeta);
-                                      syncToSpreadsheet({ attendanceMetaMap: nextMeta });
-                                    }}
-                                    className="w-full border rounded px-1.5 py-0.5"
-                                  />
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-
-                {/* FORMAT 4: DAFTAR NILAI */}
-                {agendaSubTab === 'daftar_nilai' && (
-                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div className="text-center">
-                      <h3 className="font-extrabold text-sm uppercase">DAFTAR NILAI (NILAI PENGETAHUAN)</h3>
-                      <p className="text-xs font-bold">
-                        MATA PELAJARAN: {rppmInput.mapel} • KELAS: {selectedAgendaClass}
-                      </p>
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full border-collapse border border-slate-400 text-xs">
-                        <thead>
-                          <tr className="bg-slate-100 text-center">
-                            <th className="border border-slate-400 p-2 w-10">No.</th>
-                            <th className="border border-slate-400 p-2">NAMA</th>
-                            <th className="border border-slate-400 p-2 w-16">Sumatif 1</th>
-                            <th className="border border-slate-400 p-2 w-16">Sumatif 2</th>
-                            <th className="border border-slate-400 p-2 w-16">Sumatif 3</th>
-                            <th className="border border-slate-400 p-2 w-14">RNS</th>
-                            <th className="border border-slate-400 p-2 w-16">ASTS</th>
-                            <th className="border border-slate-400 p-2 w-16">SAS</th>
-                            <th className="border border-slate-400 p-2 w-14">LHBS</th>
-                            <th className="border border-slate-400 p-2">Deskripsi LHBS</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {classStudents.map((s, idx) => {
-                            const g = gradesMap[s.id] || { s1: 80, s2: 82, s3: 85 };
-                            const rns = Math.round(((Number(g.s1) || 0) + (Number(g.s2) || 0) + (Number(g.s3) || 0)) / 3);
-                            const ex = extraGradeMetaMap[s.id] || {
-                              asts: 80,
-                              sas: 82,
-                              deskripsi: 'Tuntas mencapai kompetensi.',
-                            };
-                            const lhbs = Math.round((rns + Number(ex.asts || 0) + Number(ex.sas || 0)) / 3);
-                            return (
-                              <tr key={s.id}>
-                                <td className="border border-slate-400 p-2 text-center">{idx + 1}</td>
-                                <td className="border border-slate-400 p-2 font-semibold">{s.nama}</td>
-                                {['s1', 's2', 's3'].map((k) => (
-                                  <td key={k} className="border border-slate-400 p-1 text-center">
-                                    <input
-                                      type="number"
-                                      value={g[k]}
-                                      onChange={(e) => {
-                                        const nextG = {
-                                          ...gradesMap,
-                                          [s.id]: { ...g, [k]: Number(e.target.value) },
-                                        };
-                                        setGradesMap(nextG);
-                                        syncToSpreadsheet({ gradesMap: nextG });
-                                      }}
-                                      className="w-12 text-center border rounded py-0.5"
-                                    />
-                                  </td>
-                                ))}
-                                <td className="border border-slate-400 p-2 text-center font-bold bg-slate-50">{rns}</td>
-                                {['asts', 'sas'].map((k) => (
-                                  <td key={k} className="border border-slate-400 p-1 text-center">
-                                    <input
-                                      type="number"
-                                      value={ex[k]}
-                                      onChange={(e) => {
-                                        const nextEx = {
-                                          ...extraGradeMetaMap,
-                                          [s.id]: { ...ex, [k]: Number(e.target.value) },
-                                        };
-                                        setExtraGradeMetaMap(nextEx);
-                                        syncToSpreadsheet({ extraGradeMetaMap: nextEx });
-                                      }}
-                                      className="w-12 text-center border rounded py-0.5"
-                                    />
-                                  </td>
-                                ))}
-                                <td className="border border-slate-400 p-2 text-center font-extrabold text-indigo-800 bg-indigo-50">
-                                  {lhbs}
-                                </td>
-                                <td className="border border-slate-400 p-1">
-                                  <input
-                                    type="text"
-                                    value={ex.deskripsi}
-                                    onChange={(e) => {
-                                      const nextEx = {
-                                        ...extraGradeMetaMap,
-                                        [s.id]: { ...ex, deskripsi: e.target.value },
-                                      };
-                                      setExtraGradeMetaMap(nextEx);
-                                      syncToSpreadsheet({ extraGradeMetaMap: nextEx });
-                                    }}
-                                    className="w-full border rounded px-1.5 py-0.5"
-                                  />
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-
-                {/* FORMAT 5: DATA SISWA PER KELAS + DOWNLOAD TEMPLATE & UPLOAD EXCEL */}
-                {agendaSubTab === 'data_siswa' && (
-                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                      <div>
-                        <h3 className="font-extrabold text-sm text-slate-800">
-                          Manajemen Data Siswa — Kelas {selectedAgendaClass}
-                        </h3>
-                        <p className="text-[11px] text-slate-500">
-                          Unduh Form Template resmi terlebih dahulu sebelum mengunggah data siswa agar kolom terbaca otomatis.
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={handleDownloadStudentTemplate}
-                          className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold"
-                        >
-                          ⬇️ Unduh Form Template Excel (.CSV)
-                        </button>
-                        <label className="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">
-                          ⬆️ Upload Data Siswa Excel
-                          <input type="file" accept=".csv,.txt" onChange={handleUploadStudentFile} className="hidden" />
-                        </label>
-                      </div>
-                    </div>
-
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!studentForm.nama.trim()) return;
-                        let updated;
-                        if (studentForm.id) {
-                          updated = students.map((s) =>
-                            s.id === studentForm.id ? { ...studentForm, kelas: selectedAgendaClass } : s
-                          );
-                        } else {
-                          updated = [
-                            ...students,
-                            {
-                              id: Date.now().toString(),
-                              nis: studentForm.nis || '-',
-                              nama: studentForm.nama.trim(),
-                              kelas: selectedAgendaClass,
-                            },
-                          ];
-                        }
-                        setStudents(updated);
-                        syncToSpreadsheet({ students: updated });
-                        setStudentForm({ id: null, nis: '', nama: '', kelas: selectedAgendaClass });
-                      }}
-                      className="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border text-xs"
-                    >
-                      <input
-                        placeholder="NIPD / NIS"
-                        value={studentForm.nis}
-                        onChange={(e) => setStudentForm({ ...studentForm, nis: e.target.value })}
-                        className="border rounded-lg px-3 py-1.5"
-                      />
-                      <input
-                        placeholder="Nama Lengkap Siswa"
-                        value={studentForm.nama}
-                        onChange={(e) => setStudentForm({ ...studentForm, nama: e.target.value })}
-                        className="border rounded-lg px-3 py-1.5 flex-1"
-                      />
-                      <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">
-                        {studentForm.id ? 'Simpan Perubahan' : '+ Tambah Siswa'}
-                      </button>
-                    </form>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full border-collapse border border-slate-300 text-xs">
-                        <thead>
-                          <tr className="bg-slate-100">
-                            <th className="border p-2 w-12">No.</th>
-                            <th className="border p-2">NIPD/NIS</th>
-                            <th className="border p-2">Nama Siswa</th>
-                            <th className="border p-2">Kelas</th>
-                            <th className="border p-2 w-32">Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {classStudents.map((s, idx) => (
-                            <tr key={s.id}>
-                              <td className="border p-2 text-center">{idx + 1}</td>
-                              <td className="border p-2">{s.nis}</td>
-                              <td className="border p-2 font-semibold">{s.nama}</td>
-                              <td className="border p-2">{s.kelas}</td>
-                              <td className="border p-2 text-center space-x-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setStudentForm(s)}
-                                  className="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold"
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = students.filter((x) => x.id !== s.id);
-                                    setStudents(updated);
-                                    syncToSpreadsheet({ students: updated });
-                                  }}
-                                  className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold"
-                                >
-                                  Delete
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </main>
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
-</body>
-</html>
+                    <div className="grid grid-
